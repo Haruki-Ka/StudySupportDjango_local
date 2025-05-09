@@ -1,15 +1,43 @@
 # 起動方法
 
-## イメージのビルド
+## docker起動(環境汚したく人向け)
+
+### イメージのビルド
 ```bash
 docker-compose build
 ```
 
-## コンテナの起動
+### コンテナの起動
 ```bash
 docker-compose up
 ```
 
-## 起動確認
+### 起動確認
+http://localhost:8000  
+にアクセス
+
+## pythonインタープリターインストールした向け初期設定(docker使わない場合)
+
+### venvの設定
+```bash
+python3 -m venv venv
+```
+
+### 仮想環境を有効化
+```bash
+source venv/bin/activate
+```
+
+### パッケージのインストール
+```bash
+pip install -r requirements.txt
+```
+
+### サーバー起動
+```bash
+python manage.py runserver
+```
+
+### 起動確認
 http://localhost:8000  
 にアクセス
