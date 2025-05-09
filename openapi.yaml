@@ -1,0 +1,56 @@
+openapi: 3.0.0
+info:
+  title: Study Support
+  version: 1.0.0
+  description: Study Supportアプリで使うAPI
+
+servers:
+  - url: https://localhost
+    description: ローカル起動
+paths:
+  /make-question:
+    post:
+      summary: 問題に必要な問題・選択肢・解説を取得する
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userInput:
+                  type: string
+                  example: '水に関する問題'
+                  required:
+                    - userInput
+      responses:
+        '200':
+          description: 問題・選択肢・解説のリスト
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSetList'
+
+components:
+  schemas:
+    QuestionSetList:
+      type: array
+      items:
+        $ref: '#/components/schemas/QuestionSet'
+    QuestionSet:
+      type: object
+      properties:
+        question:
+          type: string
+          example: "水が氷になるのは何度ですか？"
+        choices:
+          type: array
+          items:
+            type: string
+          example: ["0度", "10度", "100度", "20度"]
+        answer:
+          type: string
+          example: "0度"
+        explanation:
+          type: string
+          example: "水は0度で氷になるため、正解は0度です。"
