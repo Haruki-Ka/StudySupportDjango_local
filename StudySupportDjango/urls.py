@@ -16,10 +16,10 @@ Including another URLconf
 """
 # from django.contrib import admin
 from django.urls import path
-
-from django.urls import path
+from StudySupportDjango.http.controllers.make_question_controller import make_question
 from . import views
 
 urlpatterns = [
     path('api/hello/', views.hello, name='hello'),
+    path('api/make_question/', make_question, name='make_question'),
 ]
