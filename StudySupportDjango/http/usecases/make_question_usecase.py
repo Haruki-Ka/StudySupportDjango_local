@@ -7,7 +7,7 @@ class MakeQuestionUseCase:
         self.resource = resource
         openai.api_key = api_key
 
-    def execute(self, text: str, num_questions: int = 1) -> List[Dict]:
+    def execute(self, text: str, num_questions: int = 3) -> List[Dict]:
         """
         ChatGPTにテキストを送信し、その内容を元に複数の4択問題を生成する。
 
