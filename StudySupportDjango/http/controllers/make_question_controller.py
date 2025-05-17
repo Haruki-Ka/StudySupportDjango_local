@@ -14,10 +14,10 @@ def make_question(request):
             user_message = data.get('message', '')
 
             # ユースケースを実行
-            resource = MakeQuestionResource()
-            usecase = MakeQuestionUseCase(resource, api_key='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')
+            usecase = MakeQuestionUseCase(api_key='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')
             question_set_list = usecase.execute(user_message)
             # レスポンスをリスト形式に変換して返す
+            resource = MakeQuestionResource()
             response = resource.parse_response(question_set_list)
 
             return JsonResponse({'response': response}, status=200)
