@@ -14,10 +14,10 @@ def make_question(request):
             user_message = data.get('message', '')
 
             # ユースケースを実行
-            resource = MakeQuestionResource()
-            usecase = MakeQuestionUseCase(resource, api_key='OPENAI_API_KEY_PLACEHOLDER')
+            usecase = MakeQuestionUseCase(api_key='OPENAI_API_KEY_PLACEHOLDER')
             question_set_list = usecase.execute(user_message)
             # レスポンスをリスト形式に変換して返す
+            resource = MakeQuestionResource()
             response = resource.parse_response(question_set_list)
 
             return JsonResponse({'response': response}, status=200)

@@ -1,10 +1,8 @@
-from ..resources.make_question_resource import MakeQuestionResource
 from typing import List, Dict
 import openai
 
 class MakeQuestionUseCase:
-    def __init__(self, resource: MakeQuestionResource, api_key: str):
-        self.resource = resource
+    def __init__(self, api_key: str):
         openai.api_key = api_key
 
     def execute(self, text: str, num_questions: int = 3) -> List[Dict]:
@@ -23,6 +21,7 @@ class MakeQuestionUseCase:
             f"以下のテキストを元に、{num_questions}つの4択問題を作成してください。\n\n"
             f"テキスト: {text}\n\n"
             "各問題は以下の形式で返してください:\n"
+            "整形や説明を含まない純粋なjsonのみを返すようにしてください。\n"
             "[\n"
             "  {\n"
             "    'question': '問題文',\n"
