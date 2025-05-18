@@ -30,6 +30,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/QuestionSetList'
+        '400':
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid request method'
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: 'Internal server error'
 
 components:
   schemas:
