@@ -5,10 +5,10 @@ info:
   description: Study Supportアプリで使うAPI
 
 servers:
-  - url: https://localhost
+  - url: http://localhost:8000/api/
     description: ローカル起動
 paths:
-  /make-question:
+  /make_question/:
     post:
       summary: 問題に必要な問題・選択肢・解説を取得する
       requestBody:
