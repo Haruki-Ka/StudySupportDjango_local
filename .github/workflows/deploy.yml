@@ -2,7 +2,7 @@ name: Deploy Django to EC2
 
 on:
   push:
-    branches: [main] 
+    branches: [main]
 
 jobs:
   deploy:
@@ -17,6 +17,8 @@ jobs:
           key: ${{ secrets.EC2_KEY }}
           script: |
             cd /app/StudySupportDjango
+            docker compose down
+            docker container prune -f 
             git pull origin main
             docker compose down
             docker compose up -d --build
