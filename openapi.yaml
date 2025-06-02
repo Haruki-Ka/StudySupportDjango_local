@@ -101,7 +101,7 @@ paths:
                 - title
                 - body
       responses:
-        '201':
+        '200':
           description: 投稿が正常に保存されました
           content:
             application/json:
