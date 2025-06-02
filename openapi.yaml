@@ -5,10 +5,10 @@ info:
   description: Study Supportアプリで使うAPI
 
 servers:
-  - url: https://localhost
+  - url: https://{hostname}/api
     description: ローカル起動
 paths:
-  /make-question:
+  /make_question:
     post:
       summary: 問題に必要な問題・選択肢・解説を取得する
       requestBody:
@@ -76,7 +76,7 @@ components:
           example: "水は0度で氷になるため、正解は0度です。"
 
 paths:
-  /save-post:
+  /post_knowledge:
     post:
       summary: 投稿を保存する
       requestBody:
