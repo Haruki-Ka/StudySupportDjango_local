@@ -7,33 +7,29 @@ services:
       - "8000:8000"
     volumes:
       - .:/app
-    command: python manage.py runserver 0.0.0.0:8000
+    command: ["/wait-for-it.sh", "db:3306", "--", "python", "manage.py", "runserver", "0.0.0.0:8000"]
     depends_on:
       - db
-    environment:
-      - DATABASE_HOST=db
-      - DATABASE_NAME=myapp_db
-      - DATABASE_USER=user
-      - DATABASE_PASSWORD=pass
     networks:
       - app-network
 
   db:
-    image: postgres:15
+    image: mysql:8
     restart: always
     environment:
-      POSTGRES_DB: myapp_db
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
+      MYSQL_DATABASE: myapp_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pass
+      MYSQL_ROOT_PASSWORD: rootpass
     ports:
-      - "5454:5432"
+      - "3306:3306"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
     networks:
       - app-network
 
 volumes:
-  postgres_data:
+  mysql_data:
 
 networks:
   app-network:
