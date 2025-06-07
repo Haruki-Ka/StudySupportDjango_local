@@ -33,6 +33,10 @@ jobs:
       - name: Run build (migrate + collectstatic as build check)
         env:
           DJANGO_SETTINGS_MODULE: StudySupportDjango.settings
+          DATABASE_HOST: 127.0.0.1
+          DATABASE_NAME: myapp_db
+          DATABASE_USER: user
+          DATABASE_PASSWORD: pass
         run: |
           python manage.py migrate --check
           python manage.py collectstatic --noinput
