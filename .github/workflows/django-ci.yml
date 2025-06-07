@@ -11,6 +11,23 @@ jobs:
   lint-and-build:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_DATABASE: myapp_db
+          DATABASE_HOST: 127.0.0.1
+          MYSQL_USER: user
+          MYSQL_PASSWORD: pass
+          MYSQL_ROOT_PASSWORD: rootpass
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -prootpass"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -33,10 +50,6 @@ jobs:
       - name: Run build (migrate + collectstatic as build check)
         env:
           DJANGO_SETTINGS_MODULE: StudySupportDjango.settings
-          DATABASE_HOST: 127.0.0.1
-          DATABASE_NAME: myapp_db
-          DATABASE_USER: user
-          DATABASE_PASSWORD: pass
         run: |
           python manage.py migrate --check
           python manage.py collectstatic --noinput
