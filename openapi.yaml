@@ -5,10 +5,10 @@ info:
   description: Study Supportアプリで使うAPI
 
 servers:
-  - url: https://{hostname}/api
+  - url: http://localhost:8000/api/
     description: ローカル起動
 paths:
-  /make_question:
+  /make_question/:
     post:
       summary: 問題に必要な問題・選択肢・解説を取得する
       requestBody:
@@ -50,33 +50,7 @@ paths:
                   error:
                     type: string
                     example: 'Internal server error'
-
-components:
-  schemas:
-    QuestionSetList:
-      type: array
-      items:
-        $ref: '#/components/schemas/QuestionSet'
-    QuestionSet:
-      type: object
-      properties:
-        question:
-          type: string
-          example: "水が氷になるのは何度ですか？"
-        choices:
-          type: array
-          items:
-            type: string
-          example: ["0度", "10度", "100度", "20度"]
-        answer:
-          type: string
-          example: "0度"
-        explanation:
-          type: string
-          example: "水は0度で氷になるため、正解は0度です。"
-
-paths:
-  /post_knowledge:
+  /post_knowledge/:
     post:
       summary: 投稿を保存する
       requestBody:
@@ -134,3 +108,29 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+
+
+components:
+  schemas:
+    QuestionSetList:
+      type: array
+      items:
+        $ref: '#/components/schemas/QuestionSet'
+    QuestionSet:
+      type: object
+      properties:
+        question:
+          type: string
+          example: "水が氷になるのは何度ですか？"
+        choices:
+          type: array
+          items:
+            type: string
+          example: ["0度", "10度", "100度", "20度"]
+        answer:
+          type: string
+          example: "0度"
+        explanation:
+          type: string
+          example: "水は0度で氷になるため、正解は0度です。"
+          

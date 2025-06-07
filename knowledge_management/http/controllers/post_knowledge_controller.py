@@ -1,9 +1,9 @@
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import json
-from ..requests.post_knowledge_request import PostKnowledgeRequest
 from ..resources.post_knowledge_resource import PostKnowledgeResource
 from ..usecases.post_knowledge_usecase import PostKnowledgeUseCase
+
 
 @csrf_exempt
 def post_knowledge(request):

@@ -1,5 +1,6 @@
-from typing import List, Dict
+from typing import Dict
 import uuid
+
 
 class PostKnowledgeResource:
     def parse_response(self, post_id: uuid.UUID) -> Dict:
