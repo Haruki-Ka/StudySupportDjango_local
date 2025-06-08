@@ -34,9 +34,6 @@ jobs:
           docker-compose up -d
           sleep 20s
           docker-compose ps
-      - name: Set up Mysql
-        run: |
-          docker exec -t mysql-container mysql -u test-user -pexample -e"ALTER USER 'test-user'@'%' IDENTIFIED WITH mysql_native_password BY 'example';"
 
       - name: Install dependencies
         run: |
