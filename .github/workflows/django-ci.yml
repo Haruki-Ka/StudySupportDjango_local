@@ -47,5 +47,5 @@ jobs:
 
       - name: Run build (migrate + collectstatic as build check)
         run: |
-          docker exec -t web python manage.py makemigrations --check
-          docker exec -t web python manage.py collectstatic --noinput
+          docker-compose exec -T web python manage.py makemigrations --check
+          docker-compose exec -T web python manage.py collectstatic --noinput
