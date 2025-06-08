@@ -42,8 +42,8 @@ jobs:
 
       - name: Run lint (flake8)
         run: |
-          docker exec -t web pip install flake8
-          docker exec -t web flake8 .
+          docker-compose exec -T web pip install flake8
+          docker-compose exec -T web flake8 .
 
       - name: Run build (migrate + collectstatic as build check)
         run: |
