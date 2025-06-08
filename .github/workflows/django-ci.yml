@@ -44,8 +44,6 @@ jobs:
           docker exec -t web flake8 .
 
       - name: Run build (migrate + collectstatic as build check)
-        env:
-          DJANGO_SETTINGS_MODULE: StudySupportDjango.settings
         run: |
-          docker exec -t web python manage.py migrate --check
+          docker exec -t web python manage.py makemigrations --check
           docker exec -t web python manage.py collectstatic --noinput
