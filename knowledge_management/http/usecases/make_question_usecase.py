@@ -1,6 +1,7 @@
 from typing import List, Dict
 import openai
 
+
 class MakeQuestionUseCase:
     def __init__(self, api_key: str):
         openai.api_key = api_key

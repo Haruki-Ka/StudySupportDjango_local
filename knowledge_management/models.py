@@ -1,6 +1,7 @@
 import uuid
 from django.db import models
 
+
 class Post(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255, null=True, blank=True)
@@ -13,6 +14,7 @@ class Post(models.Model):
 
     class Meta:
         db_table = 'knowledge_posts'
+
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
