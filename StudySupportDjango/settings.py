@@ -59,8 +59,7 @@ ROOT_URLCONF = 'StudySupportDjango.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates']
-        ,
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -80,12 +79,12 @@ WSGI_APPLICATION = 'StudySupportDjango.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': 'django.db.backends.mysql',
         'NAME': os.environ.get('DATABASE_NAME', 'myapp_db'),
         'USER': os.environ.get('DATABASE_USER', 'user'),
         'PASSWORD': os.environ.get('DATABASE_PASSWORD', 'pass'),
         'HOST': os.environ.get('DATABASE_HOST', 'db'),
-        'PORT': '5432',
+        'PORT': '3306',
     }
 }
 
