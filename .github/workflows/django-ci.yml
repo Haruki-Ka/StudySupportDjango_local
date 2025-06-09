@@ -23,15 +23,17 @@ jobs:
         uses: actions/setup-python@v4
         with:
           python-version: '3.10'
+
+      - name: Install Docker Compose
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y docker-compose
+
       - name: Docker Container Create
         run: |
           docker-compose up -d
-          docker-compose up -d
           sleep 20s
           docker-compose ps
-      - name: Set up Mysql
-        run: |
-          docker exec -t mysql-container mysql -u test-user -pexample -e"ALTER USER 'test-user'@'%' IDENTIFIED WITH mysql_native_password BY 'example';"
 
       - name: Install dependencies
         run: |
@@ -40,12 +42,10 @@ jobs:
 
       - name: Run lint (flake8)
         run: |
-          docker exec -t web pip install flake8
-          docker exec -t web flake8 .
+          docker-compose exec -T web pip install flake8
+          docker-compose exec -T web flake8 .
 
       - name: Run build (migrate + collectstatic as build check)
-        env:
-          DJANGO_SETTINGS_MODULE: StudySupportDjango.settings
         run: |
-          docker exec -t web python manage.py migrate --check
-          docker exec -t web python manage.py collectstatic --noinput
+          docker-compose exec -T web python manage.py makemigrations --check
+          docker-compose exec -T web python manage.py collectstatic --noinput
