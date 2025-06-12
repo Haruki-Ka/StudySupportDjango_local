@@ -108,6 +108,55 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+  /post/{id}/:
+    get:
+      summary: 指定した投稿のタイトル・本文・タグを取得
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: 投稿のUUID
+      responses:
+        '200':
+          description: 投稿データの取得に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  title:
+                    type: string
+                    example: "水の性質について"
+                  content:
+                    type: string
+                    example: "水は0度で氷になり、100度で沸騰します。"
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                    example: ["科学", "水", "性質"]
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "投稿が見つかりません。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
 
 
 components:
@@ -133,4 +182,3 @@ components:
         explanation:
           type: string
           example: "水は0度で氷になるため、正解は0度です。"
-          
