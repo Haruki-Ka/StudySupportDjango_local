@@ -12,6 +12,12 @@ docker-compose build
 docker-compose up
 ```
 
+### DBのマイグレート
+新規にDB作成した場合、若しくはDBに変更があった場合
+```bash
+docker-compose exec web python manage.py migrate
+```
+
 ### 起動確認
 http://localhost:8000  
 にアクセス

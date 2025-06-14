@@ -50,6 +50,65 @@ paths:
                   error:
                     type: string
                     example: 'Internal server error'
+  /post_knowledge/:
+    post:
+      summary: 投稿を保存する
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "水の性質について"
+                body:
+                  type: string
+                  example: "水は0度で氷になり、100度で沸騰します。"
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  example: ["科学", "水", "性質"]
+              required:
+                - title
+                - body
+      responses:
+        '200':
+          description: 投稿が正常に保存されました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "投稿が保存されました。"
+                  postId:
+                    type: integer
+                    example: 123
+        '400':
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "タイトルまたは本文が不足しています。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
+
 
 components:
   schemas:
@@ -74,3 +133,4 @@ components:
         explanation:
           type: string
           example: "水は0度で氷になるため、正解は0度です。"
+          

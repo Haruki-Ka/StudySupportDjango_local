@@ -11,6 +11,10 @@ jobs:
   lint-and-build:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -25,40 +29,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y docker-compose
 
-      - name: Create .env file
+      - name: Docker Container Create
         run: |
-          echo "MYSQL_ROOT_PASSWORD=${{ secrets.MYSQL_ROOT_PASSWORD }}" > .env
-
-      - name: Start services with docker-compose
-        run: |
-          docker-compose --env-file .env up -d --build
+          docker-compose up -d
+          sleep 20s
           docker-compose ps
 
-      - name: Get container names
-        id: get_containers
+      - name: Install dependencies
         run: |
-          echo "WEB_CONTAINER=$(docker ps --filter name=_web --format '{{.Names}}')" >> $GITHUB_OUTPUT
-          echo "DB_CONTAINER=$(docker ps --filter name=_db --format '{{.Names}}')" >> $GITHUB_OUTPUT
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - name: Wait for MySQL to be ready
+      - name: Run lint (flake8)
         run: |
-          echo "Waiting for MySQL to be ready..."
-          until docker exec ${{ steps.get_containers.outputs.DB_CONTAINER }} mysqladmin ping -h127.0.0.1 -uroot -p${{ secrets.MYSQL_ROOT_PASSWORD }} --silent; do
-            sleep 2
-          done
+          docker-compose exec -T web pip install flake8
+          docker-compose exec -T web flake8 .
 
-      - name: Install Python dependencies
+      - name: Run build (migrate + collectstatic as build check)
         run: |
-          docker exec ${{ steps.get_containers.outputs.WEB_CONTAINER }} pip install -r requirements.txt
-          docker exec ${{ steps.get_containers.outputs.WEB_CONTAINER }} pip install flake8
-
-      - name: Run lint
-        run: |
-          docker exec ${{ steps.get_containers.outputs.WEB_CONTAINER }} flake8 .
-
-      - name: Run build checks (migrate, collectstatic)
-        env:
-          DJANGO_SETTINGS_MODULE: StudySupportDjango.settings
-        run: |
-          docker exec ${{ steps.get_containers.outputs.WEB_CONTAINER }} python manage.py migrate --check
-          docker exec ${{ steps.get_containers.outputs.WEB_CONTAINER }} python manage.py collectstatic --noinput
+          docker-compose exec -T web python manage.py makemigrations --check
+          docker-compose exec -T web python manage.py collectstatic --noinput
