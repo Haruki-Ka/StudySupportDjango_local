@@ -1,5 +1,6 @@
 from typing import List, Dict
 
+
 class MakeQuestionResource:
     def parse_response(self, response: str) -> List[Dict]:
         """

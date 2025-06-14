@@ -5,6 +5,7 @@ from ..requests.make_question_request import MakeQuestionRequest
 from ..resources.make_question_resource import MakeQuestionResource
 from ..usecases.make_question_usecase import MakeQuestionUseCase
 
+
 @csrf_exempt
 def make_question(request):
     if request.method == 'POST':
@@ -14,7 +15,9 @@ def make_question(request):
             user_message = data.get('message', '')
 
             # ユースケースを実行
-            usecase = MakeQuestionUseCase(api_key='OPENAI_API_KEY_PLACEHOLDER')
+            usecase = MakeQuestionUseCase(
+                api_key=''
+            )
             question_set_list = usecase.execute(user_message)
             # レスポンスをリスト形式に変換して返す
             resource = MakeQuestionResource()
