@@ -28,8 +28,13 @@ SECRET_KEY = 'django-insecure-jwsu3*h5f*7k%qjsj3_-#3sz_c+pp7%v-^k@6g5utrsgkqbh(2
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1',"52.197.142.98",]
 
+# CORS settings
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:3000',
+    'http://52.197.142.98:3000',
+]
 
 # Application definition
 
@@ -106,11 +111,6 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
-]
-
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
