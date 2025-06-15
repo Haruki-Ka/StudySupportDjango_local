@@ -32,7 +32,7 @@ jobs:
       - name: Docker Container Create
         run: |
           docker-compose up -d
-          sleep 20s
+          sleep 60s
           docker-compose ps
 
       - name: Install dependencies
