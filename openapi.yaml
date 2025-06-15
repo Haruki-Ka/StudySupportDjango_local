@@ -108,8 +108,65 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
-
-
+  /list_knowledge/:
+    get:
+      summary: ナレッジ一覧を取得する
+      parameters:
+        - name: search
+          in: query
+          description: タイトルや内容による検索キーワード
+          required: false
+          schema:
+            type: string
+        - name: tags
+          in: query
+          description: タグでのフィルタリング（カンマ区切り）
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: 最大取得件数
+          required: false
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          description: データ取得開始位置
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ナレッジ一覧の取得に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "ナレッジ一覧を取得しました。"
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/KnowledgeItem'
+                  count:
+                    type: integer
+                    example: 1
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
 components:
   schemas:
     QuestionSetList:
@@ -133,4 +190,26 @@ components:
         explanation:
           type: string
           example: "水は0度で氷になるため、正解は0度です。"
+    KnowledgeItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "da384568-db39-4383-ae0b-e0b2af162fbd"
+        title:
+          type: string
+          example: "水の性質について"
+        content:
+          type: string
+          example: "水は0度で氷になり、100度で沸騰します。"
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["科学", "水", "性質"]
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-06-04T12:00:49.165257+00:00"
           
