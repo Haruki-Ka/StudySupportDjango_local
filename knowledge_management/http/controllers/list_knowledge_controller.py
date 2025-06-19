@@ -39,7 +39,8 @@ def get_knowledge_list(request):
         resource = GetKnowledgeListResource()
         response = resource.parse_response(knowledge_list)
 
-        return JsonResponse({"response": response}, status=200)
+        # 修正後（OpenAPIに一致する形）
+        return JsonResponse(response, status=200)
 
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
