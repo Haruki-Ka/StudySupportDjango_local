@@ -3,6 +3,6 @@ from ..repositories.get_detail_repository import GetDetailRepository
 
 
 class GetDetailUseCase:
-    def execute(self, id: str) -> Post:
+    def execute(self, post_id: str) -> Post:
         repository = GetDetailRepository()
-        return repository.get_detail(id)
+        return repository.get_detail(post_id)
