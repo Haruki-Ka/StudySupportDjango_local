@@ -1,5 +1,4 @@
 from django.http import JsonResponse, Http404
-from django.views.decorators.csrf import csrf_exempt
 from ..resources.get_detail_resource import GetDetailResource
 from ..usecases.get_detail_usecase import GetDetailUseCase
 
