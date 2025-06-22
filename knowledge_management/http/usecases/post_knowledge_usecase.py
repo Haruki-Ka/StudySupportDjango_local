@@ -3,8 +3,10 @@ import uuid
 
 
 class PostKnowledgeUseCase:
+    def __init__(self):
+        self.repository = PostKnowledgeRepository()
+
     def execute(self, title: str, content: str, tags: str) -> uuid.UUID:
         tags_str = ",".join(tags)
 
-        repository = PostKnowledgeRepository()
-        return repository.create_post(title, content, tags_str)
+        return self.repository.create_post(title, content, tags_str)

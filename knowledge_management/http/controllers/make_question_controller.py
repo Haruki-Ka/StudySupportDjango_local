@@ -22,8 +22,7 @@ def make_question(request):
             # レスポンスをリスト形式に変換して返す
             resource = MakeQuestionResource()
             response = resource.parse_response(question_set_list)
-
-            return JsonResponse({'response': response}, status=200)
+            return JsonResponse(response, safe=False, status=200)
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=500)
     else:
