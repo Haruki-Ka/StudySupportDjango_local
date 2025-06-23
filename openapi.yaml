@@ -157,6 +157,59 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+  /post/{id}/delete/:
+    delete:
+      summary: 指定した投稿を削除する
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: 削除対象の投稿のUUID
+      responses:
+        '200':
+          description: 投稿の削除に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  deleted_count:
+                    type: integer
+                    example: 1
+                  message:
+                    type: string
+                    example: "1 件の投稿を削除しました。"
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "該当する投稿が見つかりません。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "Internal server error"
   /list_knowledge/:
     get:
       summary: ナレッジ一覧を取得する
