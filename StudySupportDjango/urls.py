@@ -21,6 +21,7 @@ from knowledge_management.http.controllers.post_knowledge_controller import post
 from knowledge_management.http.controllers.get_detail_controller import get_detail
 from knowledge_management.http.controllers.list_knowledge_controller import get_knowledge_list
 from knowledge_management.http.controllers.delete_post_controller import delete_post_controller
+from knowledge_management.http.controllers.update_post_controller import update_post
 
 from . import views
 
@@ -31,4 +32,5 @@ urlpatterns = [
     path('api/post/<str:post_id>/delete/', delete_post_controller, name='delete_post'),
     path('api/post/<str:post_id>/', get_detail, name='get_detail'),
     path('api/list_knowledge/', get_knowledge_list, name='get_knowledge_list'),
+    path('api/post/<str:post_id>/update/', update_post, name='update_post'),
 ]
