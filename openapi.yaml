@@ -157,6 +157,80 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+  /post/{id}/update/:
+    put:
+      summary: 指定した投稿のタイトル・本文・タグを更新する
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: 更新対象の投稿のUUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "水の性質を更新"
+                content:
+                  type: string
+                  example: "水はさまざまな性質を持ち、温度によって状態が変わります。"
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  example: ["科学", "水", "更新"]
+      responses:
+        '200':
+          description: 投稿の更新に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: "6a257c7f-a875-4c54-9433-f092982dafea"
+                  title:
+                    type: string
+                    example: "水の性質を更新"
+                  content:
+                    type: string
+                    example: "水はさまざまな性質を持ち、温度によって状態が変わります。"
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                    example: ["科学", "水", "更新"]
+                  updated_at:
+                    type: string
+                    format: date-time
+                    example: "2025-06-26T14:25:00+09:00"
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "投稿が見つかりません。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
   /post/{id}/delete/:
     delete:
       summary: 指定した投稿を削除する
