@@ -29,10 +29,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y docker-compose
 
+      - name: Show files
+        run: ls -la
+
+      - name: Debug docker-compose config
+        working-directory: ./StudySupportDjango
+        run: docker-compose config
+
       - name: Docker Container Create
+        working-directory: ./StudySupportDjango
         run: |
           docker-compose up -d
-          sleep 60s
+          sleep 30s
           docker-compose ps
 
       - name: Install dependencies
@@ -41,11 +49,13 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run lint (flake8)
+        working-directory: ./StudySupportDjango
         run: |
           docker-compose exec -T web pip install flake8
-          docker-compose exec -T web flake8 .
+          docker-compose exec -T web flake8 --config .flake8 .
 
       - name: Run build (migrate + collectstatic as build check)
+        working-directory: ./StudySupportDjango
         run: |
           docker-compose exec -T web python manage.py makemigrations --check
           docker-compose exec -T web python manage.py migrate
