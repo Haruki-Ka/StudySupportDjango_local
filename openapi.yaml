@@ -300,18 +300,14 @@ paths:
           required: false
           schema:
             type: string
-        - name: limit
+        - name: page
           in: query
-          description: 最大取得件数
+          description: ページ番号（1から開始）
           required: false
           schema:
             type: integer
-        - name: offset
-          in: query
-          description: データ取得開始位置
-          required: false
-          schema:
-            type: integer
+            minimum: 1
+            default: 1
       responses:
         '200':
           description: ナレッジ一覧の取得に成功
@@ -332,7 +328,19 @@ paths:
                       $ref: '#/components/schemas/KnowledgeItem'
                   count:
                     type: integer
+                    example: 10
+                  total_count:
+                    type: integer
+                    example: 150
+                  total_pages:
+                    type: integer
+                    example: 15
+                  current_page:
+                    type: integer
                     example: 1
+                  page_size:
+                    type: integer
+                    example: 10
         '500':
           description: サーバーエラー
           content:
