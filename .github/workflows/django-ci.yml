@@ -40,7 +40,7 @@ jobs:
         working-directory: ./StudySupportDjango
         run: |
           docker-compose up -d
-          sleep 30s
+          sleep 60s
           docker-compose ps
 
       - name: Install dependencies
