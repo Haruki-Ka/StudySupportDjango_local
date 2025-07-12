@@ -51,12 +51,12 @@ jobs:
       - name: Run lint (flake8)
         working-directory: ./StudySupportDjango
         run: |
-          docker-compose exec -T web pip install flake8
-          docker-compose exec -T web flake8 --config .flake8 .
+          docker-compose run --rm web pip install flake8
+          docker-compose run --rm web flake8 --config .flake8 .
 
       - name: Run build (migrate + collectstatic as build check)
         working-directory: ./StudySupportDjango
         run: |
-          docker-compose exec -T web python manage.py makemigrations --check
-          docker-compose exec -T web python manage.py migrate
-          docker-compose exec -T web python manage.py collectstatic --noinput
+          docker-compose run --rm web python manage.py makemigrations --check
+          docker-compose run --rm web python manage.py migrate
+          docker-compose run --rm web python manage.py collectstatic --noinput
