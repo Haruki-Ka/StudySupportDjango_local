@@ -7,3 +7,5 @@ flake8==6.1.0
 python-dotenv
 psycopg2-binary
 mysqlclient
+slack_sdk
+python-decouple
