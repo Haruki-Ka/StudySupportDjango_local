@@ -9,6 +9,7 @@ class Post(models.Model):
     author = models.ForeignKey('auth.User', null=True, blank=True, on_delete=models.SET_NULL)
     category = models.ForeignKey('Category', null=True, blank=True, on_delete=models.SET_NULL)
     tags = models.CharField(max_length=255, null=True, blank=True)
+    view_count = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
