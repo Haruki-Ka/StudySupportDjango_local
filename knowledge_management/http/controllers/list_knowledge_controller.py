@@ -13,33 +13,29 @@ def get_knowledge_list(request):
         # クエリパラメータ取得
         search_query = request.GET.get("search", "")
         tags_filter = request.GET.get("tags", "")
-
-        # limitとoffsetは整数として扱う（limit未指定なら全件取得）
-        limit_param = request.GET.get("limit")
-        offset_param = request.GET.get("offset", "0")
+        page_param = request.GET.get("page", "1")
 
         try:
-            limit = int(limit_param) if limit_param is not None else None
-            offset = int(offset_param)
+            page = int(page_param)
+            if page < 1:
+                page = 1
         except ValueError:
             return JsonResponse(
-                {"error": "limitとoffsetは整数で指定してください。"}, status=400
+                {"error": "pageは1以上の整数で指定してください。"}, status=400
             )
 
         # ユースケース実行
         usecase = GetKnowledgeListUseCase()
-        knowledge_list = usecase.execute(
+        knowledge_list, pagination_info = usecase.execute(
             search_query=search_query,
             tags_filter=tags_filter,
-            limit=limit,
-            offset=offset,
+            page=page,
         )
 
         # レスポンス整形
         resource = GetKnowledgeListResource()
-        response = resource.parse_response(knowledge_list)
+        response = resource.parse_response(knowledge_list, pagination_info)
 
-        # 修正後（OpenAPIに一致する形）
         return JsonResponse(response, status=200)
 
     except Exception as e:
