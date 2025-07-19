@@ -14,6 +14,8 @@ jobs:
     services:
       mysql:
         image: mysql:8
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "true"
 
     steps:
       - name: Checkout code
