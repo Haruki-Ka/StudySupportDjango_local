@@ -1,5 +1,3 @@
-# .github/workflows/be_deploy.yml
-
 name: Deploy BE to EC2
 
 on:
