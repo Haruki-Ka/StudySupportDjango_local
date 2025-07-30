@@ -19,3 +19,12 @@ class Post(models.Model):
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
+
+
+# ✅ ここに追加！
+class SlackEvent(models.Model):
+    event_id = models.CharField(max_length=255, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'slack_events'
