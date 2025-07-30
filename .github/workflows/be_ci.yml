@@ -1,4 +1,4 @@
-name: Django CI
+name: BE CI
 
 on:
   pull_request:
@@ -10,6 +10,12 @@ on:
 jobs:
   lint-and-build:
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "true"
 
     steps:
       - name: Checkout code
