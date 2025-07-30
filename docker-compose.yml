@@ -9,7 +9,7 @@ services:
     volumes:
       - .:/app
     environment:
-      - SLACK_BOT_TOKEN=xoxb-8683649256466-9146540551619-H64wb7ShyjgBOIsLKZZhZj1n
+      - SLACK_BOT_TOKEN=xoxb-8683649256466-9274959437842-5uhPnszozzX753QXjBdm0oTB
     command: >
       sh -c "
       python manage.py migrate &&
@@ -32,7 +32,7 @@ services:
     ports:
       - "3306:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpass"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$MYSQL_ROOT_PASSWORD"]
       interval: 30s
       timeout: 5s
       retries: 6
