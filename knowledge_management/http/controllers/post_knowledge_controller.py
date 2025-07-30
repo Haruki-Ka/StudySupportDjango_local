@@ -12,7 +12,7 @@ def post_knowledge(request):
             # リクエストデータを取得
             data = json.loads(request.body)
             title = data.get('title', '')
-            content = data.get('content', '')
+            content = data.get('body', '')
             tags = data.get('tags', [])
 
             # ユースケースを実行
