@@ -1,0 +1,26 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "username": "sampleuser",
+      "password": "pbkdf2_sha256$260000$example$hashedpassword",
+      "is_superuser": false,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2025-09-01T10:00:00Z"
+    }
+  },
+    {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "username": "sampleuser1",
+      "password": "pbkdf2_sha256$260000$example$hashedpassword",
+      "is_superuser": false,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2025-09-01T10:00:00Z"
+    }
+  }
+]

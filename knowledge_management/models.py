@@ -1,5 +1,8 @@
 import uuid
 from django.db import models
+from django.conf import settings
+from django.db.models import Manager
+
 
 
 class Post(models.Model):
@@ -21,10 +24,22 @@ class Category(models.Model):
     name = models.CharField(max_length=100)
 
 
-# ✅ ここに追加！
 class SlackEvent(models.Model):
     event_id = models.CharField(max_length=255, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = 'slack_events'
+
+class Like(models.Model):
+    objects: Manager = None
+    post = models.ForeignKey('Post', on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'post')
+        db_table = 'knowledge_likes'
+
+    def __str__(self):
+        return f'{self.user.username} liked {self.post.title}'
