@@ -18,6 +18,11 @@ docker-compose up
 docker-compose exec web python manage.py migrate
 ```
 
+### テストデータのimport
+```bash
+docker-compose exec web python manage.py loaddata users.json posts.json likes.json
+```
+
 ### 起動確認
 http://localhost:8000  
 にアクセス

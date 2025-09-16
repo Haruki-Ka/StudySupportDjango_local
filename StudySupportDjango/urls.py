@@ -41,6 +41,7 @@ from knowledge_management.http.controllers.update_post_controller import (
     UpdatePostController,
 )
 from knowledge_management.http.controllers.health_check import health
+from knowledge_management.http.controllers.like_toggle_controller import toggle_like
 from . import views
 
 urlpatterns = [
@@ -71,4 +72,5 @@ urlpatterns = [
     path("api/auth/logout/", LogoutController.as_view(), name="logout"),
     path("api/auth/me/", GetCurrentUserController.as_view(), name="current_user"),
     path("api/health/", health, name="health"),
+path('api/post/<str:post_id>/like/', toggle_like, name='toggle_like'),
 ]
