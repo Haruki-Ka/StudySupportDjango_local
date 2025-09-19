@@ -9,6 +9,8 @@ class MockUser:
         self.id = id
         self.username = username
 
+# curl -X POST http://127.0.0.1:8000/api/post/032aff2e04a14644a8e064f9ea0644e6/like/
+# test request
 @csrf_exempt
 def toggle_like(request, post_id):
     if request.method == 'POST':
