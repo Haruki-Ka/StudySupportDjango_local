@@ -16,8 +16,6 @@ Including another URLconf
 """
 # from django.contrib import admin
 from django.urls import path
-from rest_framework.authtoken.views import obtain_auth_token
-from .views import UserProfileView, UserRegistrationView
 from knowledge_management.http.controllers.make_question_controller import make_question
 from knowledge_management.http.controllers.post_knowledge_controller import post_knowledge
 from knowledge_management.http.controllers.get_detail_controller import get_detail
@@ -37,7 +35,4 @@ urlpatterns = [
     path('api/list_knowledge/', get_knowledge_list, name='get_knowledge_list'),
     path('api/post/<str:post_id>/update/', update_post, name='update_post'),
     path('api/slack_event/', slack_event, name='slack_event'),
-    path('api/token-auth/', obtain_auth_token, name='api_token_auth'),
-    path('api/profile/', UserProfileView.as_view(), name='user_profile'),
-    path('register/', UserRegistrationView.as_view(), name='user-register'),
 ]
