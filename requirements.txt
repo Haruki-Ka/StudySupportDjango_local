@@ -9,3 +9,4 @@ psycopg2-binary
 mysqlclient
 slack_sdk
 python-decouple
+djangorestframework==3.16.1
