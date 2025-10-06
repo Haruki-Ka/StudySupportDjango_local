@@ -29,7 +29,7 @@ class RegisterUserUseCase:
 
         if not username or not password or not email:
             error_msg = "Username, password, and email are required."
-            logger.warning(f"Registration failed for empty fields.")
+            logger.warning("Registration failed for empty fields.")
             return AuthResult(success=False, error=error_msg)
 
         try:

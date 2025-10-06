@@ -25,7 +25,6 @@ from knowledge_management.http.controllers.post_knowledge_controller import post
 from knowledge_management.http.controllers.slack_event_controller import slack_event
 from knowledge_management.http.controllers.update_post_controller import update_post
 from . import views
-from .views import UserProfileView, UserRegistrationView
 
 urlpatterns = [
     path('api/hello/', views.hello, name='hello'),
