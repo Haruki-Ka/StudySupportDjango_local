@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "knowledge_management",
     'rest_framework',
     'rest_framework.authtoken',
+    'django.contrib.admin',
 ]
 
 MIDDLEWARE = [
@@ -101,13 +102,11 @@ DATABASES = {
 }
 
 REST_FRAMEWORK = {
-    # デフォルトの認証クラスとしてToken認証を設定
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework.authentication.TokenAuthentication',
     ),
-    # デフォルトの権限クラスとして「認証済みユーザーのみ許可」を設定
     'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
+        'rest_framework.permissions.AllowAny',
     )
 }
 
