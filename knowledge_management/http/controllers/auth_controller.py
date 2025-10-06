@@ -60,7 +60,7 @@ class LogoutController(APIView):
 
     def post(self, request):
 
-        result:AuthResult = LogoutUserUseCase.execute(request)
+        result: AuthResult = LogoutUserUseCase.execute(request)
 
         if result.is_success():
             return Response(
