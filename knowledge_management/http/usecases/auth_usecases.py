@@ -90,3 +90,24 @@ class LogoutUserUseCase:
             logger.exception(f"Internal logout error for user {username}")
             logger.exception(e)
             return AuthResult(success=False, error=error_msg)
+
+class GetCurrentUserUseCase:
+    @staticmethod
+    def execute(request):
+        try:
+            user = request.user
+            if user and user.is_authenticated:
+                user_data = {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                    "is_active": user.is_active,
+                    "date_joined": user.date_joined.isoformat() if user.date_joined else None,
+                }
+                return AuthResult(success=True, data={"user": user_data})
+            else:
+                return AuthResult(success=False, error="User not authenticated.")
+        except Exception as e:
+            return AuthResult(success=False, error=str(e))
