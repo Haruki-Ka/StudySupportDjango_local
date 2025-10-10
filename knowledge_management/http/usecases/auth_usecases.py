@@ -7,13 +7,21 @@ from rest_framework.authtoken.models import Token
 
 logger = logging.getLogger(__name__)
 if not logger.handlers:
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    )
 
 User = get_user_model()
 
 
 class AuthResult:
-    def __init__(self, success: bool, data: Optional[Dict[str, Any]] = None, error: Optional[str] = None):
+    def __init__(
+        self,
+        success: bool,
+        data: Optional[Dict[str, Any]] = None,
+        error: Optional[str] = None,
+    ):
         self.success = success
         self.data = data if data is not None else {}
         self.error = error
@@ -33,9 +41,13 @@ class RegisterUserUseCase:
             return AuthResult(success=False, error=error_msg)
 
         try:
-            user = User.objects.create_user(username=username, password=password, email=email)
+            user = User.objects.create_user(
+                username=username, password=password, email=email
+            )
             token, _ = Token.objects.get_or_create(user=user)
-            logger.info(f"User registered successfully and token created for user: {username}")
+            logger.info(
+                f"User registered successfully and token created for user: {username}"
+            )
             return AuthResult(success=True, data={"token": token.key})
         except IntegrityError:
             error_msg = "Username already exists."
@@ -43,7 +55,9 @@ class RegisterUserUseCase:
             return AuthResult(success=False, error=error_msg)
         except Exception as e:
             error_msg = str(e)
-            logger.exception(f"Unexpected error during registration for user {username}")
+            logger.exception(
+                f"Unexpected error during registration for user {username}"
+            )
             return AuthResult(success=False, error=error_msg)
 
 
@@ -60,18 +74,24 @@ class LoginUserUseCase:
 
         if user:
             token, _ = Token.objects.get_or_create(user=user)
-            logger.info(f"User logged in successfully and token retrieved for user: {username}")
+            logger.info(
+                f"User logged in successfully and token retrieved for user: {username}"
+            )
             return AuthResult(success=True, data={"token": token.key})
         else:
             error_msg = "Invalid credentials."
-            logger.warning(f"Login failed for user: {username} due to invalid credentials.")
+            logger.warning(
+                f"Login failed for user: {username} due to invalid credentials."
+            )
             return AuthResult(success=False, error=error_msg)
 
 
 class LogoutUserUseCase:
     @staticmethod
     def execute(request) -> AuthResult:
-        username = request.user.username if request.user.is_authenticated else "Anonymous"
+        username = (
+            request.user.username if request.user.is_authenticated else "Anonymous"
+        )
         logger.info(f"Attempting to log out user: {username}")
 
         try:
@@ -82,7 +102,9 @@ class LogoutUserUseCase:
 
             else:
                 error_msg = "Authentication token not found for user."
-                logger.warning(f"Logout failed for user {username}: Token not found in request.auth.")
+                logger.warning(
+                    f"Logout failed for user {username}: Token not found in request.auth."
+                )
                 return AuthResult(success=False, error=error_msg)
 
         except Exception as e:
@@ -90,6 +112,7 @@ class LogoutUserUseCase:
             logger.exception(f"Internal logout error for user {username}")
             logger.exception(e)
             return AuthResult(success=False, error=error_msg)
+
 
 class GetCurrentUserUseCase:
     @staticmethod
@@ -104,7 +127,9 @@ class GetCurrentUserUseCase:
                     "first_name": user.first_name,
                     "last_name": user.last_name,
                     "is_active": user.is_active,
-                    "date_joined": user.date_joined.isoformat() if user.date_joined else None,
+                    "date_joined": (
+                        user.date_joined.isoformat() if user.date_joined else None
+                    ),
                 }
                 return AuthResult(success=True, data={"user": user_data})
             else:
