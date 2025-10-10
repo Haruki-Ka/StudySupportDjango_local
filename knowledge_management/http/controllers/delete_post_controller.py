@@ -1,27 +1,35 @@
-from django.views.decorators.http import require_http_methods
-from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
 from knowledge_management.http.usecases.delete_post_usecase import DeletePostUseCase
 
 
-@csrf_exempt
-@require_http_methods(["DELETE"])
-def delete_post_controller(request, post_id):
-    try:
-        usecase = DeletePostUseCase()
-        deleted_count = usecase.execute(post_id)
+class DeletePostController(APIView):
+    permission_classes = [IsAuthenticated]
 
-        return JsonResponse(
-            {
-                "success": True,
-                "deleted_count": deleted_count,
-                "message": f"{deleted_count} 件の投稿を削除しました。",
-            },
-            status=200,
-        )
+    def delete(self, request, post_id):
+        try:
+            usecase = DeletePostUseCase()
+            deleted_count = usecase.execute(post_id)
 
-    except ValueError as ve:
-        return JsonResponse({"success": False, "error": str(ve)}, status=404)
+            return Response(
+                {
+                    "success": True,
+                    "deleted_count": deleted_count,
+                    "message": f"{deleted_count} 件の投稿を削除しました。",
+                },
+                status=status.HTTP_200_OK,
+            )
 
-    except Exception as e:
-        return JsonResponse({"success": False, "error": str(e)}, status=500)
+        except ValueError as ve:
+            return Response(
+                {"success": False, "error": str(ve)},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        except Exception as e:
+            return Response(
+                {"success": False, "error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )

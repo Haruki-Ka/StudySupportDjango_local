@@ -1,42 +1,47 @@
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
 from ..usecases.get_knowledge_list_usecase import GetKnowledgeListUseCase
 from ..resources.get_knowledge_list_resource import GetKnowledgeListResource
 
 
-@csrf_exempt
-def get_knowledge_list(request):
-    if request.method != "GET":
-        return JsonResponse({"error": "Invalid request method"}, status=405)
+class ListKnowledgeController(APIView):
+    permission_classes = [IsAuthenticated]
 
-    try:
-        # クエリパラメータ取得
-        search_query = request.GET.get("search", "")
-        tags_filter = request.GET.get("tags", "")
-        page_param = request.GET.get("page", "1")
-
+    def get(self, request):
         try:
-            page = int(page_param)
-            if page < 1:
-                page = 1
-        except ValueError:
-            return JsonResponse(
-                {"error": "pageは1以上の整数で指定してください。"}, status=400
+            # クエリパラメータ取得
+            search_query = request.GET.get("search", "")
+            tags_filter = request.GET.get("tags", "")
+            page_param = request.GET.get("page", "1")
+
+            try:
+                page = int(page_param)
+                if page < 1:
+                    page = 1
+            except ValueError:
+                return Response(
+                    {"error": "pageは1以上の整数で指定してください。"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # ユースケース実行
+            usecase = GetKnowledgeListUseCase()
+            knowledge_list, pagination_info = usecase.execute(
+                search_query=search_query,
+                tags_filter=tags_filter,
+                page=page,
             )
 
-        # ユースケース実行
-        usecase = GetKnowledgeListUseCase()
-        knowledge_list, pagination_info = usecase.execute(
-            search_query=search_query,
-            tags_filter=tags_filter,
-            page=page,
-        )
+            # レスポンス整形
+            resource = GetKnowledgeListResource()
+            response = resource.parse_response(knowledge_list, pagination_info)
 
-        # レスポンス整形
-        resource = GetKnowledgeListResource()
-        response = resource.parse_response(knowledge_list, pagination_info)
+            return Response(response, status=status.HTTP_200_OK)
 
-        return JsonResponse(response, status=200)
-
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )

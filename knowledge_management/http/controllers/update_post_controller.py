@@ -1,33 +1,39 @@
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-import json
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
 
 from ..resources.update_post_resource import UpdatePostResource
 from ..usecases.update_post_usecase import UpdatePostUseCase
 
 
-@csrf_exempt
-def update_post(request, post_id):
-    if request.method not in ("PUT", "PATCH"):
-        return JsonResponse({"error": "Invalid request method"}, status=400)
+class UpdatePostController(APIView):
+    permission_classes = [IsAuthenticated]
 
-    try:
-        payload = json.loads(request.body or "{}")
+    def put(self, request, post_id):
+        return self._update_post(request, post_id)
 
-        usecase = UpdatePostUseCase()
-        updated_post = usecase.execute(
-            post_id=post_id,
-            title=payload.get("title"),
-            content=payload.get("content"),
-            tags=payload.get("tags"),
-        )
+    def patch(self, request, post_id):
+        return self._update_post(request, post_id)
 
-        resource = UpdatePostResource()
-        return JsonResponse(
-            {"response": resource.parse_response(updated_post)}, status=200
-        )
+    def _update_post(self, request, post_id):
+        try:
+            usecase = UpdatePostUseCase()
+            updated_post = usecase.execute(
+                post_id=post_id,
+                title=request.data.get("title"),
+                content=request.data.get("content"),
+                tags=request.data.get("tags"),
+            )
 
-    except ValueError as ve:
-        return JsonResponse({"error": str(ve)}, status=404)  # 投稿がなかった場合など
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+            resource = UpdatePostResource()
+            response_data = resource.parse_response(updated_post)
+
+            return Response({"response": response_data}, status=status.HTTP_200_OK)
+
+        except ValueError as ve:
+            return Response({"error": str(ve)}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response(
+                {"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
