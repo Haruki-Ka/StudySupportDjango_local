@@ -32,6 +32,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = [
     "km-pbl-km.click",
+    "km-pbl-prod-alb-1725664909.ap-northeast-1.elb.amazonaws.com",
     "localhost",
     "127.0.0.1",
     "3.114.89.98",
