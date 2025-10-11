@@ -24,6 +24,7 @@ from knowledge_management.http.controllers.make_question_controller import make_
 from knowledge_management.http.controllers.post_knowledge_controller import post_knowledge
 from knowledge_management.http.controllers.slack_event_controller import slack_event
 from knowledge_management.http.controllers.update_post_controller import update_post
+from knowledge_management.http.controllers.health_check import health
 from . import views
 
 urlpatterns = [
@@ -38,4 +39,6 @@ urlpatterns = [
     path('api/auth/register/', RegisterController.as_view(), name='register'),
     path('api/auth/login/', LoginController.as_view(), name='login'),
     path('api/auth/logout/', LogoutController.as_view(), name='logout'),
+    path('api/health/', health, name='health'),
+
 ]
