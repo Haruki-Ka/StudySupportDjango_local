@@ -36,6 +36,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
     "3.114.89.98",
+    "10.0.0.110",
 ]
 
 # CORS settings
