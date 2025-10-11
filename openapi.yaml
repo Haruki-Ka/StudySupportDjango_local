@@ -351,6 +351,20 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+  /api/health/:
+    get:
+      summary: Health check (internal)
+      description: Returns 200 if the service is healthy.
+      tags: [internal]
+      security: []   # 無認証
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ok
 components:
   schemas:
     QuestionSetList:
