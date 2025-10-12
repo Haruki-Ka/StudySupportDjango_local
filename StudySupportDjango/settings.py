@@ -31,9 +31,13 @@ SECRET_KEY = "django-insecure-jwsu3*h5f*7k%qjsj3_-#3sz_c+pp7%v-^k@6g5utrsgkqbh(2
 DEBUG = True
 
 ALLOWED_HOSTS = [
+    "km-pbl-km.click",
+    ".km-pbl-km.click",
+    "km-pbl-prod-alb-1725664909.ap-northeast-1.elb.amazonaws.com",
     "localhost",
     "127.0.0.1",
     "3.114.89.98",
+    "10.0.0.110",
 ]
 
 # CORS settings

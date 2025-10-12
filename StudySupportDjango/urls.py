@@ -40,6 +40,7 @@ from knowledge_management.http.controllers.slack_event_controller import slack_e
 from knowledge_management.http.controllers.update_post_controller import (
     UpdatePostController,
 )
+from knowledge_management.http.controllers.health_check import health
 from . import views
 
 urlpatterns = [
@@ -69,4 +70,5 @@ urlpatterns = [
     path("api/auth/login/", LoginController.as_view(), name="login"),
     path("api/auth/logout/", LogoutController.as_view(), name="logout"),
     path("api/auth/me/", GetCurrentUserController.as_view(), name="current_user"),
+    path("api/health/", health, name="health"),
 ]
