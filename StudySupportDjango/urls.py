@@ -18,10 +18,7 @@ Including another URLconf
 from django.urls import path
 
 from knowledge_management.http.controllers.auth_controller import (
-    RegisterController,
-    LoginController,
-    LogoutController,
-    GetCurrentUserController,
+    RegisterController, LoginController, LogoutController,
 )
 from knowledge_management.http.controllers.delete_post_controller import (
     DeletePostController,
@@ -41,21 +38,31 @@ from knowledge_management.http.controllers.update_post_controller import (
     UpdatePostController,
 )
 from knowledge_management.http.controllers.health_check import health
+from knowledge_management.http.controllers.post_question_controller import PostQuestionController
 from knowledge_management.http.controllers.like_toggle_controller import toggle_like
 from . import views
 
 urlpatterns = [
-    path("api/hello/", views.hello, name="hello"),
-    path("api/make_question/", make_question, name="make_question"),
+    # ------------------------------
+    # ユーティリティ / テスト
+    # ------------------------------
+    path('api/hello/', views.hello, name='hello'),
+    path('api/health/', health, name='health'),
+
+    # ------------------------------
+    # 認証 (Auth)
+    # ------------------------------
+    path('api/auth/register/', RegisterController.as_view(), name='register'),
+    path('api/auth/login/', LoginController.as_view(), name='login'),
+    path('api/auth/logout/', LogoutController.as_view(), name='logout'),
+    path("api/post/<str:post_id>/", GetDetailController.as_view(), name="get_detail"),
+
+    # ------------------------------
+    # ナレッジ / 投稿 (Knowledge / Post CRUD)
+    # ------------------------------
     path(
         "api/post_knowledge/", PostKnowledgeController.as_view(), name="post_knowledge"
     ),
-    path(
-        "api/post/<str:post_id>/delete/",
-        DeletePostController.as_view(),
-        name="delete_post",
-    ),
-    path("api/post/<str:post_id>/", GetDetailController.as_view(), name="get_detail"),
     path(
         "api/list_knowledge/",
         ListKnowledgeController.as_view(),
@@ -66,11 +73,26 @@ urlpatterns = [
         UpdatePostController.as_view(),
         name="update_post",
     ),
-    path("api/slack_event/", slack_event, name="slack_event"),
-    path("api/auth/register/", RegisterController.as_view(), name="register"),
-    path("api/auth/login/", LoginController.as_view(), name="login"),
-    path("api/auth/logout/", LogoutController.as_view(), name="logout"),
-    path("api/auth/me/", GetCurrentUserController.as_view(), name="current_user"),
-    path("api/health/", health, name="health"),
+    path(
+        "api/post/<str:post_id>/delete/",
+        DeletePostController.as_view(),
+        name="delete_post",
+    ),
+    path(
+        "api/list_knowledge/",
+        ListKnowledgeController.as_view(),
+        name="get_knowledge_list",
+    ),
     path('api/toggle/like/', toggle_like, name='toggle_like'),
+
+    # ------------------------------
+    # 質問 (Questions / Q&A)
+    # ------------------------------
+    path('api/questions/', PostQuestionController.as_view(), name='post-question'),
+    path('api/make_question/', make_question, name='make_question'),
+
+    # ------------------------------
+    # 外部イベント / Webhook
+    # ------------------------------
+    path('api/slack_event/', slack_event, name='slack_event'),
 ]
