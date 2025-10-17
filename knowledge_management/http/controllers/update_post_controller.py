@@ -1,4 +1,3 @@
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -8,7 +7,6 @@ from ..usecases.update_post_usecase import UpdatePostUseCase
 
 
 class UpdatePostController(APIView):
-    permission_classes = [IsAuthenticated]
 
     def put(self, request, post_id):
         return self._update_post(request, post_id)

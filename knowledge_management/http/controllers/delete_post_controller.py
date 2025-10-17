@@ -1,4 +1,3 @@
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -6,12 +5,11 @@ from knowledge_management.http.usecases.delete_post_usecase import DeletePostUse
 
 
 class DeletePostController(APIView):
-    permission_classes = [IsAuthenticated]
 
     def delete(self, request, post_id):
         try:
             usecase = DeletePostUseCase()
-            deleted_count = usecase.execute(post_id)
+            deleted_count = usecase.execute(post_id, request.user.id)
 
             return Response(
                 {
@@ -20,6 +18,12 @@ class DeletePostController(APIView):
                     "message": f"{deleted_count} 件の投稿を削除しました。",
                 },
                 status=status.HTTP_200_OK,
+            )
+
+        except PermissionError as pe:
+            return Response(
+                {"success": False, "error": str(pe)},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         except ValueError as ve:
