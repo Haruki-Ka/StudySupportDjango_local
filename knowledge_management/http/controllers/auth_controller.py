@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -13,6 +13,7 @@ from knowledge_management.http.usecases.auth_usecases import (
 
 
 class RegisterController(APIView):
+    permission_classes = [AllowAny]
 
     def post(self, request):
         username = request.data.get("username")
@@ -38,6 +39,7 @@ class RegisterController(APIView):
 
 
 class LoginController(APIView):
+    permission_classes = [AllowAny]
 
     def post(self, request):
         username = request.data.get("username")
@@ -61,14 +63,13 @@ class LoginController(APIView):
 
 
 class LogoutController(APIView):
-    permission_classes = [IsAuthenticated]
 
     def post(self, request):
 
         result: AuthResult = LogoutUserUseCase.execute(request)
 
         if result.is_success():
-            return Response({"success": True}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"success": True}, status=status.HTTP_200_OK)
         else:
             return Response(
                 {"success": False, "error": result.error},
@@ -77,7 +78,6 @@ class LogoutController(APIView):
 
 
 class GetCurrentUserController(APIView):
-    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         result: AuthResult = GetCurrentUserUseCase.execute(request)
