@@ -72,6 +72,5 @@ urlpatterns = [
     path("api/auth/logout/", LogoutController.as_view(), name="logout"),
     path("api/auth/me/", GetCurrentUserController.as_view(), name="current_user"),
     path("api/health/", health, name="health"),
-    path('api/post/<str:post_id>/like/', toggle_like, name='toggle_like'),
-    # path('api/toggle/like/', toggle_like, name='toggle_like'),
+    path('api/toggle/like/', toggle_like, name='toggle_like'),
 ]

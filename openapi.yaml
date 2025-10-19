@@ -411,6 +411,68 @@ paths:
               schema:
                 type: string
                 example: ok
+  /toggle/like/:
+    post:
+      summary: 投稿の「いいね」状態をトグルする
+      description: post_idを指定して「いいね」または「いいね解除」を行う
+      security:
+        - TokenAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                post_id:
+                  type: string
+                  example: "032aff2e04a14644a8e064f9ea0644e6"
+              required:
+                - post_id
+      responses:
+        '200':
+          description: いいね状態の変更に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "いいねをしました"
+                  liked:
+                    type: boolean
+                    example: true
+        '400':
+          description: 不正なリクエスト（post_id不足など）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "post_id is required"
+        '404':
+          description: 投稿が見つからない
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "post id not found"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "unexpected error happen"
 components:
   securitySchemes:
     TokenAuth:

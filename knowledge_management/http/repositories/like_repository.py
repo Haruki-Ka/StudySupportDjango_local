@@ -6,6 +6,7 @@ from knowledge_management.models import Like
 User = get_user_model()
 logger = logging.getLogger(__name__)
 
+
 class LikeRepository:
     def toggle_like(self, user, post):
         try:
