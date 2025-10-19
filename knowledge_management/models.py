@@ -1,11 +1,11 @@
 import uuid
-from django.db import models
 from django.conf import settings
+from django.db import models
 from django.db.models import Manager
 
 
-
 class Post(models.Model):
+    objects: Manager = models.Manager()
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255, null=True, blank=True)
     content = models.TextField(null=True, blank=True)
@@ -30,6 +30,7 @@ class SlackEvent(models.Model):
 
     class Meta:
         db_table = 'slack_events'
+
 
 class Like(models.Model):
     objects: Manager = None
