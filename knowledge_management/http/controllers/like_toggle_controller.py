@@ -11,7 +11,7 @@ from knowledge_management.http.usecases.like_usecase import LikeUseCase, PostIdN
 @permission_classes([IsAuthenticated])
 def toggle_like(request):
     post_id = request.data.get('post_id')
-    if post_id:
+    if not post_id:
         return JsonResponse({'error': "post_id is required"}, status=400)
 
     like_repository = LikeRepository()
