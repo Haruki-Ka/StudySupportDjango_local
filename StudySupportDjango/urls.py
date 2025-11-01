@@ -18,7 +18,7 @@ Including another URLconf
 from django.urls import path
 
 from knowledge_management.http.controllers.auth_controller import (
-    RegisterController, LoginController, LogoutController,
+    RegisterController, LoginController, LogoutController, GetCurrentUserController
 )
 from knowledge_management.http.controllers.delete_post_controller import (
     DeletePostController,
@@ -56,6 +56,7 @@ urlpatterns = [
     path('api/auth/login/', LoginController.as_view(), name='login'),
     path('api/auth/logout/', LogoutController.as_view(), name='logout'),
     path("api/post/<str:post_id>/", GetDetailController.as_view(), name="get_detail"),
+    path("api/auth/me/", GetCurrentUserController.as_view(), name="current_user"),
 
     # ------------------------------
     # ナレッジ / 投稿 (Knowledge / Post CRUD)
