@@ -32,6 +32,20 @@ class SlackEvent(models.Model):
         db_table = 'slack_events'
 
 
+class Question(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=255, null=True, blank=True)
+    body = models.TextField(null=True, blank=True)
+    author = models.ForeignKey('auth.User', null=True, blank=True, on_delete=models.SET_NULL)
+    tags = models.CharField(max_length=255, null=True, blank=True)
+    view_count = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'knowledge_questions'
+
+
 class Like(models.Model):
     objects: Manager = None
     post = models.ForeignKey('Post', on_delete=models.CASCADE)
