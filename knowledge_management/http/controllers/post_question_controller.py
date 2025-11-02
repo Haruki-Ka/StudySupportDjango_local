@@ -38,3 +38,10 @@ class PostQuestionController(APIView):
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception:
             return Response({"error": "server error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    def get(self,request):
+        serializer = QuestionCreateSerializer(data=request.data)
+
+
+
+        return Response({"message": "Knowledge Management Service is running."}, status=status.HTTP_200_OK)
