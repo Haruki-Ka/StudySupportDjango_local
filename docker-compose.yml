@@ -8,8 +8,6 @@ services:
       - "8000:8000"
     volumes:
       - .:/app
-    env_file:
-      - .gmail.env
     environment:
       - SLACK_BOT_TOKEN=SLACK_BOT_TOKEN_PLACEHOLDER
     command: >
