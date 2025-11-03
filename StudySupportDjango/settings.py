@@ -183,7 +183,11 @@ LOGGING = {
     },
     "formatters": {
         "verbose": {
-            "format": "%(asctime)s %(levelname)s %(name)s error_id=%(error_id)s post_id=%(post_id)s user_id=%(user_id)s %(message)s",
+            "format": (
+                "%(asctime)s %(levelname)s %(name)s "
+                "error_id=%(error_id)s post_id=%(post_id)s user_id=%(user_id)s "
+                "%(message)s"
+            ),
         },
         "simple": {"format": "%(levelname)s %(name)s: %(message)s"},
     },
@@ -206,7 +210,7 @@ LOGGING = {
             "propagate": False,
         },
     },
-    "root": { 
+    "root": {
         "handlers": ["console"],
         "level": "INFO",
     },

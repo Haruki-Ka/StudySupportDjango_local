@@ -4,7 +4,7 @@ from rest_framework import serializers
 class SendEmailSerializer(serializers.Serializer):
     post_id = serializers.UUIDField()  # 投稿UUID
     subject = serializers.CharField()
-    body = serializers.CharField()  
+    body = serializers.CharField()
 
     def validate_subject(self, value: str) -> str:
         # メールヘッダーインジェクション防止のため、CR/LF を禁止
