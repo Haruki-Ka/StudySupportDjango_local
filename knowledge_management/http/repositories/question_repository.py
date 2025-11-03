@@ -1,9 +1,8 @@
-PAGE_SIZE = 10
-
 import math
-
-from typing import Optional
+from typing import Optional, List
 from knowledge_management.models import Question
+
+PAGE_SIZE = 10
 
 
 class QuestionRepositoryInterface:
