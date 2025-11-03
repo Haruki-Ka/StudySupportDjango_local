@@ -1,4 +1,3 @@
-# python
 import logging
 import smtplib
 import uuid
@@ -9,8 +8,6 @@ from knowledge_management.http.repositories.post_author_info_repository import (
 )
 
 logger = logging.getLogger(__name__)
-
-ALLOWED_RECIPIENT_DOMAINS = getattr(settings, "ALLOWED_RECIPIENT_DOMAINS", set())
 
 
 class RecipientNotFoundError(Exception):
@@ -36,14 +33,6 @@ class EmailSendError(Exception):
         super().__init__(message)
 
 
-def validate_recipient(addr: str):
-    if not ALLOWED_RECIPIENT_DOMAINS:
-        return
-    dom = addr.split("@")[-1].lower()
-    if dom not in ALLOWED_RECIPIENT_DOMAINS:
-        raise EmailInvariantViolation("This recipient domain is not allowed in this environment.")
-
-
 class SendEmailUseCase:
     def execute(self, post_id, subject, body, *, user=None):
         error_id = str(uuid.uuid4())
@@ -53,7 +42,6 @@ class SendEmailUseCase:
             to = PostAuthorMailAddrFetcher().get_email_by_id(author_id)
             if not to:
                 raise RecipientNotFoundError("送信先メールアドレスが取得できませんでした。")
-            validate_recipient(to)
         except Exception as e:
             logger.exception(
                 f"email info could not be fetched: {e}",
@@ -70,23 +58,20 @@ class SendEmailUseCase:
                 fail_silently=False,
             )
         except smtplib.SMTPException:
-            # 一時障害
             logger.exception(
                 "SMTP failure while sending email",
                 extra={"error_id": error_id, "post_id": post_id, "user_id": user_id}
             )
             raise EmailTemporaryFailure() from None
         except Exception:
-            # 予期せぬ例外
             logger.exception(
                 "Unexpected error in email sending",
                 extra={"error_id": error_id, "post_id": post_id, "user_id": user_id}
             )
             raise EmailSendError(error_id)
         else:
-            # 成功ログ（INFO で軽めに）
             logger.info(
                 "Email sent",
                 extra={"error_id": error_id, "post_id": post_id, "user_id": user_id}
             )
-            return {"error_id": error_id}
+            return None
