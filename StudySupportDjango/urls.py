@@ -38,7 +38,6 @@ from knowledge_management.http.controllers.update_post_controller import (
     UpdatePostController,
 )
 from knowledge_management.http.controllers.health_check import health
-from knowledge_management.http.controllers.send_email_view import SendEmailView
 from knowledge_management.http.controllers.post_question_controller import PostQuestionController
 from knowledge_management.http.controllers.like_toggle_controller import toggle_like
 from . import views
@@ -80,12 +79,12 @@ urlpatterns = [
         DeletePostController.as_view(),
         name="delete_post",
     ),
+    path(
+        "api/list_knowledge/",
+        ListKnowledgeController.as_view(),
+        name="get_knowledge_list",
+    ),
     path('api/toggle/like/', toggle_like, name='toggle_like'),
-
-    # ------------------------------
-    # 通知 / メール (Notifications)
-    # ------------------------------
-    path("api/emails/send/", SendEmailView.as_view(), name="send_email"),
 
     # ------------------------------
     # 質問 (Questions / Q&A)
