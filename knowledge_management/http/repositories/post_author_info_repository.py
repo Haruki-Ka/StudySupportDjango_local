@@ -13,5 +13,4 @@ class PostAuthorMailAddrFetcher:
     User = get_user_model()
 
     def get_email_by_id(self, user_id: int) -> Union[str, None]:
-        # オブジェクト丸ごと読みたくないなら values_list/only を使う
         return self.User.objects.filter(id=user_id).values_list("email", flat=True).first()

@@ -156,14 +156,58 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Mail (SMTP / Gmail app password friendly) ---
-# デフォルトは Django の SMTP バックエンド。環境変数で上書きしてください。
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", 587))
-# Gmail は通常 TLS（STARTTLS）を使用（port=587）
+
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() in ("1", "true", "yes")
 EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "false").lower() in ("1", "true", "yes")
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")  # Gmail のアプリパスワードを推奨
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@km-pbl-km.click")
+
+
+# ------------------------------
+# Logging
+# ------------------------------
+# Show custom extras like error_id/post_id/user_id in log output.
+# The filter injects defaults so formatters don't break on records without these extras.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "extra_defaults": {
+            "()": "StudySupportDjango.logging_filters.InjectExtraDefaults",
+            "defaults": {"error_id": "-", "post_id": "-", "user_id": "-"},
+        }
+    },
+    "formatters": {
+        "verbose": {
+            "format": "%(asctime)s %(levelname)s %(name)s error_id=%(error_id)s post_id=%(post_id)s user_id=%(user_id)s %(message)s",
+        },
+        "simple": {"format": "%(levelname)s %(name)s: %(message)s"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["extra_defaults"],
+            "formatter": "verbose",
+        },
+    },
+    "loggers": {
+        "knowledge_management": {
+            "handlers": ["console"],
+            "level": "DEBUG" if DEBUG else "INFO",
+            "propagate": False,
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+    "root": { 
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+}
