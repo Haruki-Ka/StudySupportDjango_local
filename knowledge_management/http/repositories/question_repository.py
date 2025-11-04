@@ -1,5 +1,5 @@
 import math
-from typing import Optional, List
+from typing import Optional
 from knowledge_management.models import Question
 
 PAGE_SIZE = 10
