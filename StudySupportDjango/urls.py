@@ -41,6 +41,7 @@ from knowledge_management.http.controllers.health_check import health
 from knowledge_management.http.controllers.send_email_view import SendEmailView
 from knowledge_management.http.controllers.post_question_controller import PostQuestionController
 from knowledge_management.http.controllers.like_toggle_controller import toggle_like
+from knowledge_management.http.controllers.list_question_conroller import ListQuestionController
 from . import views
 
 urlpatterns = [
@@ -92,6 +93,7 @@ urlpatterns = [
     # ------------------------------
     path('api/questions/', PostQuestionController.as_view(), name='post-question'),
     path('api/make_question/', make_question, name='make_question'),
+    path('api/questions/list/', ListQuestionController.as_view(), name='list_questions'),
 
     # ------------------------------
     # 外部イベント / Webhook
