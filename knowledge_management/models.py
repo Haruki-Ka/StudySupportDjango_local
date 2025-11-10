@@ -79,3 +79,17 @@ class PostActionLog(models.Model):
 
     class Meta:
         db_table = "post_action_logs"
+
+
+class Like(models.Model):
+    objects: Manager = None
+    post = models.ForeignKey('Post', on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'post')
+        db_table = 'knowledge_likes'
+
+    def __str__(self):
+        return f'{self.user.username} liked {self.post.title}'
