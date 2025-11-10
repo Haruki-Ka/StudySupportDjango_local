@@ -96,9 +96,9 @@ class GetDashboardRepository(GetDashboardRepositoryInterface):
         try:
             user = User.objects.get(id=user_id)
             return {
-                "id": user.id,
-                "username": user.username,
-                "email": user.email,
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
             }
         except User.DoesNotExist:
             return None
