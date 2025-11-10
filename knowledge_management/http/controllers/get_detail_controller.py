@@ -12,7 +12,7 @@ class GetDetailController(APIView):
         try:
             # ユースケースを実行
             usecase = GetDetailUseCase()
-            post_detail = usecase.execute(post_id)
+            post_detail = usecase.execute(post_id, request.user)
 
             # レスポンスを返す
             resource = GetDetailResource()

@@ -2,6 +2,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.db.models import Manager
+from django.contrib.auth.models import User
 
 
 class Post(models.Model):
@@ -9,15 +10,18 @@ class Post(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255, null=True, blank=True)
     content = models.TextField(null=True, blank=True)
-    author = models.ForeignKey('auth.User', null=True, blank=True, on_delete=models.SET_NULL)
-    category = models.ForeignKey('Category', null=True, blank=True, on_delete=models.SET_NULL)
+    author = models.ForeignKey(
+        "auth.User", null=True, blank=True, on_delete=models.SET_NULL
+    )
+    category = models.ForeignKey(
+        "Category", null=True, blank=True, on_delete=models.SET_NULL
+    )
     tags = models.CharField(max_length=255, null=True, blank=True)
-    view_count = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'knowledge_posts'
+        db_table = "knowledge_posts"
 
 
 class Category(models.Model):
@@ -58,3 +62,20 @@ class Like(models.Model):
 
     def __str__(self):
         return f"{self.user.username} liked {self.post.title}"
+
+
+class PostActionLog(models.Model):
+    ACTION_CHOICES = [
+        ("create", "作成"),
+        ("update", "更新"),
+        ("delete", "削除"),
+        ("view", "閲覧"),
+    ]
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, null=True, blank=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "post_action_logs"
