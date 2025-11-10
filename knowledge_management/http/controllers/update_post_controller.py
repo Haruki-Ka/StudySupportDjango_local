@@ -19,6 +19,7 @@ class UpdatePostController(APIView):
             usecase = UpdatePostUseCase()
             updated_post = usecase.execute(
                 post_id=post_id,
+                user=request.user,
                 title=request.data.get("title"),
                 content=request.data.get("content"),
                 tags=request.data.get("tags"),
