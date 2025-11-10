@@ -8,9 +8,16 @@ from rest_framework import status
 
 
 class GetDashboardController(APIView):
-    # デフォルトでIsAuthenticated（認証必須）
-
     def get(self, request):
+        if not request.user.is_staff:
+            return Response(
+                {
+                    "error": "Permission denied",
+                    "detail": "Staff privileges required to access dashboard",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = GetDashboardSerializer(data=request.GET)
         if not serializer.is_valid():
             return Response(

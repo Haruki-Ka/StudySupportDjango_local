@@ -102,3 +102,5 @@ class GetDashboardRepository(GetDashboardRepositoryInterface):
             }
         except User.DoesNotExist:
             return None
+        except Exception:
+            raise
