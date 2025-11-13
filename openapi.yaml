@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: Study Support
+  title: Knowledge Management
   version: 1.0.0
-  description: Study Supportアプリで使うAPI
+  description: Knowledge Managementアプリで使うAPI
 
 servers:
   - url: http://localhost:8000/api/
@@ -13,7 +13,7 @@ paths:
       summary: 現在ログイン中のユーザー情報を取得
       description: 認証トークンを使って現在のユーザー情報を取得します
       security:
-        - TokenAuth: [ ]
+        - TokenAuth: []
       responses:
         '200':
           description: ユーザー情報の取得に成功
@@ -115,7 +115,7 @@ paths:
                   type: array
                   items:
                     type: string
-                  example: [ "科学", "水", "性質" ]
+                  example: ["科学", "水", "性質"]
               required:
                 - title
                 - body
@@ -181,7 +181,7 @@ paths:
                     type: array
                     items:
                       type: string
-                    example: [ "科学", "水", "性質" ]
+                    example: ["科学", "水", "性質"]
         '404':
           description: 投稿が見つかりません
           content:
@@ -229,7 +229,7 @@ paths:
                   type: array
                   items:
                     type: string
-                  example: [ "科学", "水", "更新" ]
+                  example: ["科学", "水", "更新"]
       responses:
         '200':
           description: 投稿の更新に成功
@@ -251,7 +251,7 @@ paths:
                     type: array
                     items:
                       type: string
-                    example: [ "科学", "水", "更新" ]
+                    example: ["科学", "水", "更新"]
                   updated_at:
                     type: string
                     format: date-time
@@ -400,8 +400,8 @@ paths:
     get:
       summary: Health check (internal)
       description: Returns 200 if the service is healthy.
-      tags: [ internal ]
-      security: [ ]   # 無認証
+      tags: [internal]
+      security: []   # 無認証
       responses:
         '200':
           description: OK
@@ -414,7 +414,7 @@ paths:
     post:
       summary: 質問を投稿する（認証必須）
       security:
-        - TokenAuth: [ ]
+        - TokenAuth: []
       requestBody:
         required: true
         content:
@@ -458,57 +458,7 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
-  /questions/list/:
-    get:
-      summary: 質問一覧を取得する
-      description: クエリで検索・タグ・ページ指定が可能
-      security:
-        - TokenAuth: [ ]
-      parameters:
-        - name: free_word
-          in: query
-          description: フリーワード検索
-          required: false
-          schema:
-            type: string
-        - name: tags
-          in: query
-          description: タグID（複数指定可、例 tags=1&tags=2）
-          required: false
-          schema:
-            type: integer
-            explode: true
-            style: form
-        - name: page
-          in: query
-          description: ページ番号（1から開始）
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-      responses:
-        '200':
-          description: 質問一覧の取得に成功
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/QuestionListEachResponse'
-        '500':
-          description: サーバーエラー
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: "error"
-                  message:
-                    type: string
-                    example: "システムエラーが発生しました。管理者に連絡して下さい。"
+
   /toggle/like/:
     post:
       summary: 投稿の「いいね」状態をトグルする
@@ -620,7 +570,7 @@ components:
           type: array
           items:
             type: string
-          example: [ "0度", "10度", "100度", "20度" ]
+          example: ["0度", "10度", "100度", "20度"]
         answer:
           type: string
           example: "0度"
@@ -644,7 +594,7 @@ components:
           type: array
           items:
             type: string
-          example: [ "科学", "水", "性質" ]
+          example: ["科学", "水", "性質"]
         created_at:
           type: string
           format: date-time
@@ -691,25 +641,3 @@ components:
           type: string
           format: date-time
           example: "2025-06-04T12:00:49.165257+00:00"
-    QuestionListEachResponse:
-      type: object
-      properties:
-        questionId:
-          type: string
-          format: uuid
-          example: "55867642-9014-45f7-86c1-0bbae8a088e0"
-        title:
-          type: string
-          example: "質問タイトル"
-        body:
-          type: string
-          example: "質問本文"
-        tags:
-          type: string
-          example: "tag1 tag2"
-        authorId:
-          type: integer
-          example: 1
-        authorUsername:
-          type: string
-          example: "testuser"
