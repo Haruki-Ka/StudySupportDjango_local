@@ -641,7 +641,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DashboardData'
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  dashboard:
+                    $ref: '#/components/schemas/DashboardData'
         '400':
           description: パラメータエラー
           content:
@@ -667,6 +673,9 @@ paths:
               schema:
                 type: object
                 properties:
+                  success:
+                    type: boolean
+                    example: false
                   error:
                     type: string
                     example: "Authentication required"
@@ -677,6 +686,9 @@ paths:
               schema:
                 type: object
                 properties:
+                  success:
+                    type: boolean
+                    example: false
                   error:
                     type: string
                     example: "Permission denied"
@@ -690,6 +702,9 @@ paths:
               schema:
                 type: object
                 properties:
+                  success:
+                    type: boolean
+                    example: false
                   error:
                     type: string
                     example: "Internal server error"

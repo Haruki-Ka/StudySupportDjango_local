@@ -9,19 +9,16 @@ class UserListController(APIView):
 
     def get(self, request):
         try:
-
-            # ユースケース実行
             usecase = UserListUseCase()
             users = usecase.execute()
 
-            # レスポンス整形
             resource = UserListResource()
             response = resource.parse_response(users)
 
             return Response(response, status=status.HTTP_200_OK)
 
-        except Exception as e:
+        except Exception:
             return Response(
-                {"error": str(e)},
+                {"status": "error", "message": "システムエラーが発生しました。"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

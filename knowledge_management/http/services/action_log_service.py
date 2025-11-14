@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from knowledge_management.models import Post, PostActionLog
+import logging
 
 
 class ActionLogService:
@@ -11,8 +12,8 @@ class ActionLogService:
         try:
             PostActionLog.objects.create(post=post, user=user, action=action)
         except Exception as e:
-            # ログ記録に失敗してもメイン処理は継続
-            print(f"Failed to log action: {e}")
+            logger = logging.getLogger(__name__)
+            logger.exception("Failed to log post action")
 
     @staticmethod
     def log_view_action(user: User, post: Post):
