@@ -11,7 +11,7 @@ class ActionLogService:
         """
         try:
             PostActionLog.objects.create(post=post, user=user, action=action)
-        except Exception as e:
+        except Exception:
             logger = logging.getLogger(__name__)
             logger.exception("Failed to log post action")
 
