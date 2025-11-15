@@ -14,7 +14,7 @@ class ListQuestionController(APIView):
             free_word = request.query_params.get("free_word")
             tags = request.query_params.getlist("tags")
             page = int(request.query_params.get("page", 1))
-            tags = [int(tag) for tag in tags] if tags else None
+            tags = tags if tags else None
 
             usecase = GetQuestionsUseCase()
             question_list, total_page, total_count = usecase.execute(free_word=free_word, tags=tags, page=page)
