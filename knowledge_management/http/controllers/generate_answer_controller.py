@@ -1,4 +1,3 @@
-from dataclasses import asdict
 import logging
 
 from ..requests.generate_answer_serializer import GenerateAnswerSerializer
