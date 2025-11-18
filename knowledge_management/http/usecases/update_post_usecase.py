@@ -1,3 +1,6 @@
+from django.contrib.auth.models import User
+
+from knowledge_management.http.services.action_log_service import ActionLogService
 from ..repositories.update_post_repository import UpdatePostRepository
 
 
@@ -5,7 +8,7 @@ class UpdatePostUseCase:
     def __init__(self):
         self.repo = UpdatePostRepository()
 
-    def execute(self, post_id, title=None, content=None, tags=None):
+    def execute(self, post_id, user: User, title=None, content=None, tags=None):
         post = self.repo.get_by_id(post_id)
         if not post:
             raise ValueError(
@@ -23,4 +26,6 @@ class UpdatePostUseCase:
                 post.tags = tags  # 既に文字列ならそのまま
 
         self.repo.save(post)
+
+        ActionLogService.log_update_action(user, post)
         return post
