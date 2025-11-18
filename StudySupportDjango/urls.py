@@ -23,6 +23,9 @@ from knowledge_management.http.controllers.auth_controller import (
 from knowledge_management.http.controllers.delete_post_controller import (
     DeletePostController,
 )
+from knowledge_management.http.controllers.get_dashboard_controller import (
+    GetDashboardController,
+)
 from knowledge_management.http.controllers.get_detail_controller import (
     GetDetailController,
 )
@@ -43,6 +46,7 @@ from knowledge_management.http.controllers.post_question_controller import PostQ
 from knowledge_management.http.controllers.like_toggle_controller import toggle_like
 from knowledge_management.http.controllers.list_question_conroller import ListQuestionController
 from . import views
+from knowledge_management.http.controllers.list_user_controller import UserListController
 
 urlpatterns = [
     # ------------------------------
@@ -94,6 +98,12 @@ urlpatterns = [
     path('api/questions/', PostQuestionController.as_view(), name='post-question'),
     path('api/make_question/', make_question, name='make_question'),
     path('api/questions/list/', ListQuestionController.as_view(), name='list_questions'),
+
+    # ------------------------------
+    # 管理者ダッシュボード (Dashboard)
+    # ------------------------------
+    path("api/dashboard/", GetDashboardController.as_view(), name="dashboard"),
+    path("api/users/", UserListController.as_view(), name="user_list"),
 
     # ------------------------------
     # 外部イベント / Webhook
