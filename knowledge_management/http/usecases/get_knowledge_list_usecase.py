@@ -1,0 +1,36 @@
+from typing import List, Dict, Optional, Tuple
+from ..repositories.get_knowledge_list_repository import GetKnowledgeListRepository
+
+
+class GetKnowledgeListUseCase:
+    def execute(
+        self,
+        search_query: str = "",
+        tags_filter: Optional[str] = "",
+        page: int = 1,
+    ) -> Tuple[List[Dict], Dict]:
+        """
+        ナレッジ一覧を取得するビジネスロジック
+
+        Args:
+            search_query (str): タイトルや内容による検索キーワード。
+            tags_filter (str): タグによるフィルタ（カンマ区切りの文字列例: "Python,Django"）。
+            page (int): ページ番号（1から開始）。
+
+        Returns:
+            Tuple[List[Dict], Dict]: (ナレッジリスト, ページネーション情報)
+        """
+        # タグをリストに変換（空白を除去）
+        tags_list = (
+            [tag.strip() for tag in tags_filter.split(",") if tag.strip()]
+            if tags_filter
+            else []
+        )
+
+        # リポジトリから取得
+        repository = GetKnowledgeListRepository()
+        return repository.get_knowledge_list(
+            search_query=search_query,
+            tags_list=tags_list,
+            page=page
+        )

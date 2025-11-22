@@ -1,0 +1,490 @@
+openapi: 3.1.0
+info:
+  title: Study Support
+  version: 1.0.0
+  description: Study Supportアプリで使うAPI
+
+servers:
+  - url: http://localhost:8000/api/
+    description: ローカル起動
+
+paths:
+  /auth/me/:
+    get:
+      summary: 現在ログイン中のユーザー情報を取得
+      description: 認証トークンを使って現在のユーザー情報を取得します
+      security:
+        - TokenAuth: []
+      responses:
+        '200':
+          description: ユーザー情報の取得に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "User not authenticated."
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /make_question/:
+    post:
+      summary: 問題に必要な問題・選択肢・解説を取得する
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userInput:
+                  type: string
+                  example: '水に関する問題'
+                  required:
+                    - userInput
+      responses:
+        '200':
+          description: 問題・選択肢・解説のリスト
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSetList'
+        '400':
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid request method'
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: 'Internal server error'
+  /post_knowledge/:
+    post:
+      summary: 投稿を保存する
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "水の性質について"
+                body:
+                  type: string
+                  example: "水は0度で氷になり、100度で沸騰します。"
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  example: ["科学", "水", "性質"]
+              required:
+                - title
+                - body
+      responses:
+        '200':
+          description: 投稿が正常に保存されました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "投稿が保存されました。"
+                  postId:
+                    type: integer
+                    example: 123
+        '400':
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "タイトルまたは本文が不足しています。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /post/{id}/:
+    get:
+      summary: 指定した投稿のタイトル・本文・タグを取得
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: 投稿のUUID
+      responses:
+        '200':
+          description: 投稿データの取得に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  title:
+                    type: string
+                    example: "水の性質について"
+                  content:
+                    type: string
+                    example: "水は0度で氷になり、100度で沸騰します。"
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                    example: ["科学", "水", "性質"]
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "投稿が見つかりません。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /post/{id}/update/:
+    put:
+      summary: 指定した投稿のタイトル・本文・タグを更新する
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: 更新対象の投稿のUUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "水の性質を更新"
+                content:
+                  type: string
+                  example: "水はさまざまな性質を持ち、温度によって状態が変わります。"
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  example: ["科学", "水", "更新"]
+      responses:
+        '200':
+          description: 投稿の更新に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: "6a257c7f-a875-4c54-9433-f092982dafea"
+                  title:
+                    type: string
+                    example: "水の性質を更新"
+                  content:
+                    type: string
+                    example: "水はさまざまな性質を持ち、温度によって状態が変わります。"
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                    example: ["科学", "水", "更新"]
+                  updated_at:
+                    type: string
+                    format: date-time
+                    example: "2025-06-26T14:25:00+09:00"
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "投稿が見つかりません。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /post/{id}/delete/:
+    delete:
+      summary: 指定した投稿を削除する
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: 削除対象の投稿のUUID
+      responses:
+        '200':
+          description: 投稿の削除に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  deleted_count:
+                    type: integer
+                    example: 1
+                  message:
+                    type: string
+                    example: "1 件の投稿を削除しました。"
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "該当する投稿が見つかりません。"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /list_knowledge/:
+    get:
+      summary: ナレッジ一覧を取得する
+      parameters:
+        - name: search
+          in: query
+          description: タイトルや内容による検索キーワード
+          required: false
+          schema:
+            type: string
+        - name: tags
+          in: query
+          description: タグでのフィルタリング（カンマ区切り）
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: ページ番号（1から開始）
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: ナレッジ一覧の取得に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "ナレッジ一覧を取得しました。"
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/KnowledgeItem'
+                  count:
+                    type: integer
+                    example: 10
+                  total_count:
+                    type: integer
+                    example: 150
+                  total_pages:
+                    type: integer
+                    example: 15
+                  current_page:
+                    type: integer
+                    example: 1
+                  page_size:
+                    type: integer
+                    example: 10
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /api/health/:
+    get:
+      summary: Health check (internal)
+      description: Returns 200 if the service is healthy.
+      tags: [internal]
+      security: []   # 無認証
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ok
+components:
+  securitySchemes:
+    TokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "トークン認証。Headerに 'Token <your-token>' の形式で設定"
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        username:
+          type: string
+          example: "taketo"
+        email:
+          type: string
+          format: email
+          example: "genius2taketo@gmail.com"
+        first_name:
+          type: string
+          example: ""
+        last_name:
+          type: string
+          example: ""
+        is_active:
+          type: boolean
+          example: true
+        date_joined:
+          type: string
+          format: date-time
+          example: "2025-10-09T08:33:41.009936+00:00"
+    QuestionSetList:
+      type: array
+      items:
+        $ref: '#/components/schemas/QuestionSet'
+    QuestionSet:
+      type: object
+      properties:
+        question:
+          type: string
+          example: "水が氷になるのは何度ですか？"
+        choices:
+          type: array
+          items:
+            type: string
+          example: ["0度", "10度", "100度", "20度"]
+        answer:
+          type: string
+          example: "0度"
+        explanation:
+          type: string
+          example: "水は0度で氷になるため、正解は0度です。"
+    KnowledgeItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "da384568-db39-4383-ae0b-e0b2af162fbd"
+        title:
+          type: string
+          example: "水の性質について"
+        content:
+          type: string
+          example: "水は0度で氷になり、100度で沸騰します。"
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["科学", "水", "性質"]
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-06-04T12:00:49.165257+00:00"
