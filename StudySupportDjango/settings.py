@@ -37,6 +37,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
     "3.114.89.98",
+    "18.183.79.109 ",
     "10.0.0.110",
 ]
 
@@ -45,6 +46,7 @@ CORS_ALLOWED_ORIGINS = [
     "https://app.km-pbl-km.click",
     "http://localhost:3000",
     "http://3.114.89.98:3000",
+    "http://18.183.79.109 :3000",
 ]
 
 # Application definition
