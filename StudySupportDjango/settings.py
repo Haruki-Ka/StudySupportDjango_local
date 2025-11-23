@@ -42,7 +42,7 @@ ALLOWED_HOSTS = [
 
 # CORS settings
 CORS_ALLOWED_ORIGINS = [
-    "app.km-pbl-km.click",
+    "https://app.km-pbl-km.click",
     "http://localhost:3000",
     "http://3.114.89.98:3000",
 ]
