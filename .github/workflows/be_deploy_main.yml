@@ -6,7 +6,7 @@ on:
 
 jobs:
   BE_deploy_prod:
-    uses: AiitOrg/devops-config/.github/workflows/deploy-ec2.yml@main
+    uses: AiitOrg/devops-config/.github/workflows/deploy-main-ec2.yml@main
     with:
       app_dir: StudySupportDjango
     secrets:
