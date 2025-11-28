@@ -13,7 +13,4 @@ jobs:
       SSH_KEY: ${{ secrets.SSH_KEY }}
       SSH_HOST: ${{ secrets.EC2_HOST }}
       SSH_USER: ${{ secrets.EC2_USER }}
-      PROD_AWS_ACCESS_KEY_ID: ${{ secrets.PROD_AWS_ACCESS_KEY_ID }}
-      PROD_AWS_SECRET_ACCESS_KEY : ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY }}
-      PROD_AWS_REGION: ${{ secrets.PROD_AWS_REGION }}
-      PROD_AWS_SECURITY_GROUP_ID: ${{ secrets.PROD_AWS_SECURITY_GROUP_ID }}
+
