@@ -16,6 +16,8 @@ jobs:
       # Map required standard AWS secret names expected by the reusable workflow
       AWS_ACCESS_KEY_ID: ${{ secrets.PROD_AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ${{ secrets.PROD_AWS_REGION }}
+      AWS_SECURITY_GROUP_ID: ${{ secrets.PROD_AWS_SECURITY_GROUP_ID }}
       # Keep original PROD_ entries if other steps expect them (optional)
       PROD_AWS_ACCESS_KEY_ID: ${{ secrets.PROD_AWS_ACCESS_KEY_ID }}
       PROD_AWS_SECRET_ACCESS_KEY: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY }}
