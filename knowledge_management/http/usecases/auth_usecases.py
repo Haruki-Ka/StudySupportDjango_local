@@ -126,6 +126,7 @@ class GetCurrentUserUseCase:
                     "email": user.email,
                     "first_name": user.first_name,
                     "last_name": user.last_name,
+                    "is_staff": user.is_staff,
                     "is_active": user.is_active,
                     "date_joined": (
                         user.date_joined.isoformat() if user.date_joined else None

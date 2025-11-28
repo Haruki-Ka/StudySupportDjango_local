@@ -1,13 +1,12 @@
 openapi: 3.1.0
 info:
-  title: Study Support
+  title: Knowledge Management
   version: 1.0.0
-  description: Study Supportアプリで使うAPI
+  description: Knowledge Managementアプリで使うAPI
 
 servers:
   - url: http://localhost:8000/api/
     description: ローカル起動
-
 paths:
   /auth/me/:
     get:
@@ -67,8 +66,8 @@ paths:
                 userInput:
                   type: string
                   example: '水に関する問題'
-                  required:
-                    - userInput
+              required:
+                - userInput
       responses:
         '200':
           description: 問題・選択肢・解説のリスト
@@ -397,6 +396,201 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+  /emails/send/:
+    post:
+      summary: 投稿の作者にメールを送信する
+      description: |
+        フロントエンドから投稿UUID（post_id）と件名・本文を受け取り、
+        サーバ側で post_id → 投稿者（username） → メールアドレスを解決して送信します。
+        認証済ユーザーのみ利用可能です。
+      security:
+        - TokenAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [post_id, subject, body]
+              properties:
+                post_id:
+                  type: string
+                  format: uuid
+                  example: "da384568-db39-4383-ae0b-e0b2af162fbd"
+                subject:
+                  type: string
+                  example: "お知らせ"
+                body:
+                  type: string
+                  example: "本文内容"
+      responses:
+        '204':
+          description: メール送信成功（レスポンスボディなし）
+        '400':
+          description: 不正なリクエスト（バリデーション、許可ドメイン外など）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalid_domain:
+                  summary: 許可されていないドメイン
+                  value:
+                    success: false
+                    error: "This recipient domain is not allowed in this environment."
+                invalid_post_id:
+                  summary: UUID形式ではない
+                  value:
+                    success: false
+                    error: "post_id must be a valid UUID."
+        '401':
+          description: 認証情報なし/無効
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: "Authentication credentials were not provided."
+        '404':
+          description: 投稿または投稿者が見つからない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                post_not_found:
+                  value:
+                    success: false
+                    error: "Post not found."
+                user_not_found:
+                  value:
+                    success: false
+                    error: "Author for the post was not found."
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: "Internal server error"
+
+  /auth/register/:
+    post:
+      summary: ユーザー登録
+      tags:
+        - Auth
+      operationId: registerUser
+      requestBody:
+        description: ユーザー登録時のクレデンシャル
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterBody'
+      responses:
+        '201':
+          description: 登録成功、トークンが返されます
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '400':
+          description: "リクエストの入力エラー (例: 必須フィールド不足)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: Username, password, and email are required.
+        '409':
+          description: "競合エラー (例 ユーザー名が既に存在する)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: Username already exists.
+  /auth/login/:
+    post:
+      summary: ユーザーログイン
+      tags:
+        - Auth
+      operationId: loginUser
+      requestBody:
+        description: ログインのためのクレデンシャル
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthCredentials'
+      responses:
+        '200':
+          description: ログイン成功、トークンが返されます
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '400':
+          description: "リクエストの入力エラー (例: ユーザー名またはパスワードが不足)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: Username or password are required.
+        '401':
+          description: "認証失敗 (例: 無効なクレデンシャル)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: Invalid credentials.
+  /auth/logout/:
+    post:
+      summary: ユーザーログアウト
+      tags:
+        - Auth
+      operationId: logoutUser
+      security:
+        - TokenAuth: []
+      responses:
+        '200':
+          description: ログアウト成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        '401':
+          description: 認証情報なし (トークンが提供されていない、または無効)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: Authentication token not found for user.
+
+        '500':
+          description: "サーバー内部エラー (例: トークン無効化の失敗)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: An unexpected server error occurred during token deletion.
   /api/health/:
     get:
       summary: Health check (internal)
@@ -411,13 +605,321 @@ paths:
               schema:
                 type: string
                 example: ok
+  /dashboard/:
+    get:
+      summary: ダッシュボード統計データを取得
+      description: 指定期間のアクションログから日毎の閲覧数、投稿数、更新数、削除数の統計を取得します。デフォルトでは直近1週間の全ユーザー統計を返します。
+      security:
+        - TokenAuth: []
+      parameters:
+        - name: start_date
+          in: query
+          description: 統計開始日（YYYY-MM-DD形式）。未指定の場合は7日前
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2025-10-14"
+        - name: end_date
+          in: query
+          description: 統計終了日（YYYY-MM-DD形式）。未指定の場合は今日
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2025-10-20"
+        - name: user_id
+          in: query
+          description: 特定ユーザーの統計を取得する場合のユーザーID。未指定の場合は全ユーザー
+          required: false
+          schema:
+            type: integer
+            example: 2
+      responses:
+        '200':
+          description: ダッシュボードデータの取得に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  dashboard:
+                    $ref: '#/components/schemas/DashboardData'
+        '400':
+          description: パラメータエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    examples:
+                      date_format_error:
+                        value: "start_dateの形式が正しくありません。YYYY-MM-DD形式で入力してください。"
+                      date_range_error:
+                        value: "start_dateはend_dateより前の日付である必要があります。"
+                      period_limit_error:
+                        value: "期間は90日以内で指定してください。"
+                      user_id_error:
+                        value: "user_idは整数で指定してください。"
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "Authentication required"
+        '403':
+          description: 権限が不足しています（スタッフ権限が必要）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "Permission denied"
+                  detail:
+                    type: string
+                    example: "Staff privileges required to access dashboard"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /questions/:
+    post:
+      summary: 質問を投稿する（認証必須）
+      security:
+        - TokenAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionCreate'
+      responses:
+        '201':
+          description: 質問投稿に成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionResponse'
+        '400':
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "title or body is required"
+        '401':
+          description: 認証エラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                    example: "Authentication credentials were not provided."
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /users/:
+    get:
+      summary: ユーザー一覧を取得する
+      description: 全ユーザーの一覧を取得します。検索やアクティブ状態でのフィルタリングが可能です。
+      security:
+        - TokenAuth: []
+      responses:
+        '200':
+          description: ユーザー一覧の取得に成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserListResponse'
+        '400':
+          description: パラメータエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid parameter format"
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Authentication required"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
+  /questions/list/:
+    get:
+      summary: 質問一覧を取得する
+      description: クエリで検索・タグ・ページ指定が可能
+      security:
+        - TokenAuth: [ ]
+      parameters:
+        - name: free_word
+          in: query
+          description: フリーワード検索
+          required: false
+          schema:
+            type: string
+        - name: tags
+          in: query
+          description: タグID（複数指定可、例 tags=1&tags=2）
+          required: false
+          schema:
+            type: integer
+            explode: true
+            style: form
+        - name: page
+          in: query
+          description: ページ番号（1から開始）
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: 質問一覧の取得に成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestionListEachResponse'
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  message:
+                    type: string
+                    example: "システムエラーが発生しました。管理者に連絡して下さい。"
+  /toggle/like/:
+    post:
+      summary: 投稿の「いいね」状態をトグルする
+      description: post_idを指定して「いいね」または「いいね解除」を行う
+      security:
+        - TokenAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                post_id:
+                  type: string
+                  example: "032aff2e04a14644a8e064f9ea0644e6"
+              required:
+                - post_id
+      responses:
+        '200':
+          description: いいね状態の変更に成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "いいねをしました"
+                  liked:
+                    type: boolean
+                    example: true
+        '400':
+          description: 不正なリクエスト（post_id不足など）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "post_id is required"
+        '404':
+          description: 投稿が見つからない
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "post id not found"
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error"
 components:
   securitySchemes:
     TokenAuth:
       type: apiKey
       in: header
       name: Authorization
-      description: "トークン認証。Headerに 'Token <your-token>' の形式で設定"
+      description: "Token <your_token> を指定してください（例: Authorization: Token xxxxx）"
+
   schemas:
     User:
       type: object
@@ -439,6 +941,9 @@ components:
           type: string
           example: ""
         is_active:
+          type: boolean
+          example: true
+        is_staff:
           type: boolean
           example: true
         date_joined:
@@ -488,3 +993,253 @@ components:
           type: string
           format: date-time
           example: "2025-06-04T12:00:49.165257+00:00"
+    QuestionCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          example: "質問タイトル"
+        body:
+          type: string
+          example: "質問本文"
+        tags:
+          type: string
+          example: "tag1 tag2"
+      required:
+        - title
+        - body
+
+    QuestionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "55867642-9014-45f7-86c1-0bbae8a088e0"
+        title:
+          type: string
+          example: "質問タイトル"
+        body:
+          type: string
+          example: "質問本文"
+        tags:
+          type: string
+          example: "tag1 tag2"
+        author_id:
+          type: integer
+          example: 1
+        author_username:
+          type: string
+          example: "testuser"
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-06-04T12:00:49.165257+00:00"
+    DashboardData:
+      type: object
+      properties:
+        period:
+          type: object
+          properties:
+            start_date:
+              type: string
+              format: date
+              example: "2025-10-14"
+            end_date:
+              type: string
+              format: date
+              example: "2025-10-20"
+            days:
+              type: integer
+              example: 7
+        user:
+          oneOf:
+            - type: "null"
+            - $ref: '#/components/schemas/UserInfo'
+        daily_stats:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyStats'
+        total_stats:
+          $ref: '#/components/schemas/TotalStats'
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        username:
+          type: string
+          example: "taketo"
+        email:
+          type: string
+          format: email
+          example: "genius2taketo@gmail.com"
+
+    DailyStats:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          example: "2025-10-14"
+        day_of_week:
+          type: string
+          example: "Monday"
+        view_count:
+          type: integer
+          example: 15
+        create_count:
+          type: integer
+          example: 3
+        update_count:
+          type: integer
+          example: 2
+        delete_count:
+          type: integer
+          example: 0
+        total_actions:
+          type: integer
+          example: 20
+
+    TotalStats:
+      type: object
+      properties:
+        total_view_count:
+          type: integer
+          example: 105
+        total_create_count:
+          type: integer
+          example: 12
+        total_update_count:
+          type: integer
+          example: 8
+        total_delete_count:
+          type: integer
+          example: 2
+        total_actions:
+          type: integer
+          example: 127
+    UserListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserDetail'
+        total_count:
+          type: integer
+          example: 7
+
+    UserDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        username:
+          type: string
+          example: "taketo"
+        email:
+          type: string
+          format: email
+          example: "genius2taketo@gmail.com"
+        first_name:
+          type: string
+          example: ""
+        last_name:
+          type: string
+          example: ""
+        full_name:
+          type: string
+          example: ""
+          description: "姓名がある場合のみ表示"
+        is_active:
+          type: boolean
+          example: true
+        is_staff:
+          type: boolean
+          example: true
+        is_superuser:
+          type: boolean
+          example: false
+        date_joined:
+          type: string
+          format: date-time
+          example: "2025-10-09T08:33:41.009936+00:00"
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          description: エラーメッセージ
+          example: Invalid credentials.
+    Token:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        token:
+          type: string
+          description: 認証に成功した際に返されるトークン。
+          example: 9944b09199c62bc9418ad846dd0e4bbdfc6ee4b
+
+    AuthCredentials:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: testuser
+        password:
+          type: string
+          format: password
+          example: P@ssword123
+    RegisterBody:
+      allOf:
+        - $ref: '#/components/schemas/AuthCredentials'
+        - type: object
+          required:
+            - email
+          properties:
+            email:
+              type: string
+              format: email
+              example: test@example.com
+    QuestionListEachResponse:
+      type: object
+      properties:
+        questionId:
+          type: string
+          format: uuid
+          example: "55867642-9014-45f7-86c1-0bbae8a088e0"
+        title:
+          type: string
+          example: "質問タイトル"
+        body:
+          type: string
+          example: "質問本文"
+        tags:
+          type: string
+          example: "tag1 tag2"
+        authorId:
+          type: integer
+          example: 1
+        authorUsername:
+          type: string
+          example: "testuser"

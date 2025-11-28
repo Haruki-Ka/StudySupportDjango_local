@@ -16,7 +16,7 @@ class PostKnowledgeController(APIView):
 
             # ユースケースを実行
             usecase = PostKnowledgeUseCase()
-            post_id = usecase.execute(request.user.id, title, content, tags)
+            post_id = usecase.execute(request.user, title, content, tags)
 
             # レスポンスを返す
             resource = PostKnowledgeResource()

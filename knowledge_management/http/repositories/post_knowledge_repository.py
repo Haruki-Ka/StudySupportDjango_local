@@ -1,5 +1,4 @@
 from knowledge_management.models import Post
-import uuid
 
 
 class PostKnowledgeRepository:
@@ -15,3 +14,6 @@ class PostKnowledgeRepository:
             author_id=user_id, title=title, content=content, tags=tag_string
         )
         return post  # Post オブジェクトを返す
+
+    def get_post(self, post_id) -> Post:
+        return Post.objects.get(id=post_id)
