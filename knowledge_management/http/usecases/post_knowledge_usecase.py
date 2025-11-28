@@ -1,4 +1,5 @@
 from ..repositories.post_knowledge_repository import PostKnowledgeRepository
+from knowledge_management.models import Post
 import uuid
 
 
@@ -6,7 +7,20 @@ class PostKnowledgeUseCase:
     def __init__(self):
         self.repository = PostKnowledgeRepository()
 
-    def execute(self, user_id: int, title: str, content: str, tags: str) -> uuid.UUID:
-        tags_str = ",".join(tags)
+    def execute(self, user_id: int, title: str, content: str, tags) -> uuid.UUID:
+        # tags は list, tuple, または str の可能性がある
+        if isinstance(tags, (list, tuple)):
+            tags_str = ",".join([str(t) for t in tags])
+        elif isinstance(tags, str):
+            tags_str = tags
+        else:
+            tags_str = str(tags) if tags else ""
 
-        return self.repository.create_post(user_id, title, content, tags_str)
+        post = self.repository.create_post(user_id, title, content, tags_str)
+        
+        # post は Post オブジェクトのはず
+        if isinstance(post, Post):
+            return post.id
+        else:
+            # 念のため UUID が返ってきた場合の処理
+            return post

@@ -24,6 +24,13 @@ class PostKnowledgeController(APIView):
 
             return Response({"response": response}, status=status.HTTP_200_OK)
         except Exception as e:
+            import traceback
+            print("=== PostKnowledge Error ===")
+            print(f"Error type: {type(e).__name__}")
+            print(f"Error message: {str(e)}")
+            print("Traceback:")
+            traceback.print_exc()
+            print("==========================")
             return Response(
                 {"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
