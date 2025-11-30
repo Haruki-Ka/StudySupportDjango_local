@@ -16,4 +16,16 @@ class GetDetailResource:
             "title": post.title,
             "content": post.content,
             "tags": post.tags.split(",") if hasattr(post, "tags") and post.tags else [],
+            "author_id": getattr(post, "author_id", None),
+            "author_username": getattr(getattr(post, "author", None), "username", None),
+            "created_at": (
+                post.created_at.isoformat()
+                if getattr(post, "created_at", None)
+                else None
+            ),
+            "updated_at": (
+                post.updated_at.isoformat()
+                if getattr(post, "updated_at", None)
+                else None
+            ),
         }
