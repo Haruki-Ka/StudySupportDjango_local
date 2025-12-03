@@ -10,6 +10,7 @@ from django.db import connection, close_old_connections
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
+
 def send_top_actions_email(user_id):
     close_old_connections()
 
@@ -25,7 +26,7 @@ def send_top_actions_email(user_id):
             results = PostActionLogRepository.get_top_actions(from_date, to_date, actions)
         except Exception as e:
             logger.exception("Failed to fetch top actions for email." + str(e))
-            return  results
+            return results
 
         message = "一週間のアクション上位3件:\n"
         for action, posts in results.items():
