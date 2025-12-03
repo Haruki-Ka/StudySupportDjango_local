@@ -1,12 +1,9 @@
-import logging
 from django.contrib.auth.models import User
 
 import uuid
-from typing import Iterable
 
 from knowledge_management.http.services.action_log_service import ActionLogService
 from knowledge_management.http.services.chroma_service import ChromaService
-from knowledge_management.http.services.tag_service import TagService
 from ..repositories.post_knowledge_repository import PostKnowledgeRepository
 
 

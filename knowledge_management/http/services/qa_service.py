@@ -6,7 +6,6 @@ from typing import List, Dict, Any, Optional
 import openai
 
 from knowledge_management.http.services.chroma_service import ChromaDoc, ChromaService
-from knowledge_management.models import Post
 
 logger = logging.getLogger(__name__)
 

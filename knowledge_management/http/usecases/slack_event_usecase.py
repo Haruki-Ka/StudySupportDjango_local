@@ -1,5 +1,3 @@
-from typing import Iterable
-
 from ..repositories.post_knowledge_repository import PostKnowledgeRepository
 from ..repositories.slack_message_parser import SlackMessageParser
 from ..services.chroma_service import ChromaService
