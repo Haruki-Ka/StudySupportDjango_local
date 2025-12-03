@@ -32,8 +32,11 @@ def send_top_actions_email(user_id):
         for action, posts in results.items():
             message += f"\n{action.capitalize()}:\n"
             for post in posts:
-                message += f"  - User ID: {post['user_id']}, User Name: {post['user__username']}, Count: {post['count']}\n"
-
+                message += (
+                    f"  - User ID: {post['user_id']}, "
+                    f"User Name: {post['user__username']}, "
+                    f"Count: {post['count']}\n"
+                )
         try:
             send_mail(
                 subject="昨日のアクション上位3件",
