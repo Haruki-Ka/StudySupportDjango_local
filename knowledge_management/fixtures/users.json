@@ -1,26 +1,77 @@
 [
   {
     "model": "auth.user",
-    "pk": 1,
+    "pk": 4,
     "fields": {
-      "username": "sampleuser",
-      "password": "pbkdf2_sha256$260000$example$hashedpassword",
+      "username": "佐藤太郎",
+      "password": "!",
       "is_superuser": false,
       "is_staff": false,
       "is_active": true,
-      "date_joined": "2025-09-01T10:00:00Z"
+      "email": "a2308ho@aiit.ac.jp",
+      "date_joined": "2025-11-17T00:00:00Z",
+      "first_name": "",
+      "last_name": ""
     }
   },
-    {
+  {
     "model": "auth.user",
-    "pk": 2,
+    "pk": 5,
     "fields": {
-      "username": "sampleuser1",
-      "password": "pbkdf2_sha256$260000$example$hashedpassword",
+      "username": "鈴木花子",
+      "password": "!",
+               "is_superuser": false,
+      "is_staff": false,
+      "is_active": true,
+      "email": "a2308ho@aiit.ac.jp",
+      "date_joined": "2025-11-17T01:00:00Z",
+      "first_name": "",
+      "last_name": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 6,
+    "fields": {
+      "username": "高橋健",
+      "password": "!",
       "is_superuser": false,
       "is_staff": false,
       "is_active": true,
-      "date_joined": "2025-09-01T10:00:00Z"
+      "email": "a2308ho@aiit.ac.jp",
+      "date_joined": "2025-11-17T02:00:00Z",
+      "first_name": "",
+      "last_name": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 7,
+    "fields": {
+      "username": "田中美咲",
+      "password": "!",
+      "is_superuser": false,
+      "is_staff": false,
+      "is_active": true,
+      "email": "a2308ho@aiit.ac.jp",
+      "date_joined": "2025-11-17T03:00:00Z",
+      "first_name": "",
+      "last_name": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 8,
+    "fields": {
+      "username": "中村陽介",
+      "password": "!",
+      "is_superuser": false,
+      "is_staff": false,
+      "is_active": true,
+      "email": "a2308ho@aiit.ac.jp",
+      "date_joined": "2025-11-17T04:00:00Z",
+      "first_name": "",
+      "last_name": ""
     }
   }
 ]
