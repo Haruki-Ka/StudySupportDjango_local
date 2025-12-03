@@ -12,6 +12,8 @@ services:
       - .gmail.env
     environment:
       - SLACK_BOT_TOKEN=xoxb-8683649256466-9274959437842-5uhPnszozzX753QXjBdm0oTB
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
     command: >
       sh -c "
       python manage.py migrate &&
@@ -19,6 +21,8 @@ services:
       "
     depends_on:
       db:
+        condition: service_healthy
+      chromadb:
         condition: service_healthy
     networks:
       - app-network
@@ -44,8 +48,30 @@ services:
     networks:
       - app-network
 
+  chromadb:
+    image: ghcr.io/chroma-core/chroma:0.5.23
+    restart: unless-stopped
+    environment:
+      - CHROMA_SERVER_HOST=0.0.0.0
+      - CHROMA_SERVER_HTTP_PORT=8000
+      - ALLOW_RESET=true
+      - PERSIST_DIRECTORY=/chroma/chroma
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/heartbeat')"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - app-network
+
 volumes:
   mysql_data:
+  chroma_data:
 
 networks:
   app-network:

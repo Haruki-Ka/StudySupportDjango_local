@@ -1,5 +1,7 @@
 from typing import Dict
 
+from knowledge_management.http.services.tag_service import TagService
+
 
 class GetDetailResource:
     def parse_response(self, post) -> Dict:
@@ -15,5 +17,5 @@ class GetDetailResource:
         return {
             "title": post.title,
             "content": post.content,
-            "tags": post.tags.split(",") if hasattr(post, "tags") and post.tags else [],
+            "tags": TagService.string_to_tags(post.tags),
         }

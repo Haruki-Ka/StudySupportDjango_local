@@ -45,6 +45,7 @@ from knowledge_management.http.controllers.send_email_view import SendEmailView
 from knowledge_management.http.controllers.post_question_controller import PostQuestionController
 from knowledge_management.http.controllers.like_toggle_controller import toggle_like
 from knowledge_management.http.controllers.list_question_conroller import ListQuestionController
+from knowledge_management.http.controllers.knowledge_qa_query_controller import KnowledgeQAQueryController
 from . import views
 from knowledge_management.http.controllers.list_user_controller import UserListController
 
@@ -104,6 +105,12 @@ urlpatterns = [
     # ------------------------------
     path("api/dashboard/", GetDashboardController.as_view(), name="dashboard"),
     path("api/users/", UserListController.as_view(), name="user_list"),
+
+    # ------------------------------
+    # RAG (Dashboard)
+    # ------------------------------
+    path("api/knowledge-qa/queries/", KnowledgeQAQueryController.as_view(), name="user_list"),
+
 
     # ------------------------------
     # 外部イベント / Webhook
