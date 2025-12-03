@@ -1,9 +1,12 @@
 import logging
+import threading
 from typing import Optional, Dict, Any
 
 from django.contrib.auth import get_user_model, authenticate
 from django.db import IntegrityError
 from rest_framework.authtoken.models import Token
+
+from knowledge_management.http.utils.mail_utils import send_top_actions_email
 
 logger = logging.getLogger(__name__)
 if not logger.handlers:
@@ -73,6 +76,8 @@ class LoginUserUseCase:
         user = authenticate(username=username, password=password)
 
         if user:
+            if user.is_staff:
+                threading.Thread(target=send_top_actions_email, args=(user.id,)).start()
             token, _ = Token.objects.get_or_create(user=user)
             logger.info(
                 f"User logged in successfully and token retrieved for user: {username}"
