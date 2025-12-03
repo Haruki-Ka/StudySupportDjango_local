@@ -1,6 +1,7 @@
 from django.db import models
 from knowledge_management.models import PostActionLog
 
+
 class PostActionLogRepository:
     @staticmethod
     def get_top_actions(from_date, to_date, actions, limit=3):
