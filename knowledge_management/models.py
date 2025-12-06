@@ -53,11 +53,11 @@ class Tag(models.Model):
     tag_name = models.CharField(max_length=100, unique=True)
     display_order = models.IntegerField(default=0)
     is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
 
     class Meta:
-        db_table = 'knowledge_tag'
+        db_table = 'knowledge_tags'
         ordering = ('display_order', 'id')
 
     def __str__(self):
