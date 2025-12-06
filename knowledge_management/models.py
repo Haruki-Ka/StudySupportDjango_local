@@ -27,6 +27,12 @@ class Post(models.Model):
 class Category(models.Model):
     name = models.CharField(max_length=100)
 
+    class Meta:
+        db_table = 'knowledge_management_category'
+
+    def __str__(self):
+        return self.name
+
 
 class SlackEvent(models.Model):
     event_id = models.CharField(max_length=255, unique=True)
@@ -34,6 +40,22 @@ class SlackEvent(models.Model):
 
     class Meta:
         db_table = "slack_events"
+
+
+class Tag(models.Model):
+    id = models.AutoField(primary_key=True)
+    tag_name = models.CharField(max_length=100, unique=True)
+    display_order = models.IntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'knowledge_tag'
+        ordering = ('display_order', 'id')
+
+    def __str__(self):
+        return f'{self.tag_name} (#{self.id})'
 
 
 # 投稿操作ログ
@@ -80,3 +102,12 @@ class Like(models.Model):
 
     def __str__(self):
         return f"{self.user.username} liked {self.post.title}"
+
+
+class PostTagMap(models.Model):
+    post = models.ForeignKey('Post', on_delete=models.CASCADE, db_column='post_id')
+    tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
+
+    class Meta:
+        db_table = 'knowledge_post_tag_map'
+        unique_together = (('post', 'tag'),)
