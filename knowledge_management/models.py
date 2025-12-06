@@ -11,20 +11,14 @@ class Post(models.Model):
     title = models.CharField(max_length=255, null=True, blank=True)
     content = models.TextField(null=True, blank=True)
     author = models.ForeignKey(
-        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+        "auth.User", null=True, blank=True, on_delete=models.SET_NULL
     )
-    category = models.ForeignKey('Category', null=True, blank=True, on_delete=models.SET_NULL)
-    view_count = models.IntegerField(default=0)
+    category = models.ForeignKey(
+        "Category", null=True, blank=True, on_delete=models.SET_NULL
+    )
+    tags = models.CharField(max_length=255, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    # ManyToMany関係でタグを管理
-    tags = models.ManyToManyField(
-        'Tag',
-        related_name='posts',
-        blank=True,
-        through='PostTagMap',
-    )
 
     class Meta:
         db_table = "knowledge_posts"
@@ -110,10 +104,11 @@ class Like(models.Model):
         return f"{self.user.username} liked {self.post.title}"
 
 
-class PostTagMap(models.Model):
-    post = models.ForeignKey('Post', on_delete=models.CASCADE, db_column='post_id')
-    tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
-
-    class Meta:
-        db_table = 'knowledge_post_tag_map'
-        unique_together = (('post', 'tag'),)
+# PostTagMapは将来のManyToMany対応用に残す
+# class PostTagMap(models.Model):
+#     post = models.ForeignKey('Post', on_delete=models.CASCADE, db_column='post_id')
+#     tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
+# 
+#     class Meta:
+#         db_table = 'knowledge_post_tag_map'
+#         unique_together = (('post', 'tag'),)
