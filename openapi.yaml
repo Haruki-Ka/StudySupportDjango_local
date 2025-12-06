@@ -353,6 +353,14 @@ paths:
             type: integer
             minimum: 1
             default: 1
+        - name: sort
+          in: query
+          description: ソート条件。'likes'（いいね順）または 'date'（投稿日時順）。デフォルトは 'date'
+          required: false
+          schema:
+            type: string
+            enum: ['likes', 'date']
+            default: 'date'
       responses:
         '200':
           description: ナレッジ一覧の取得に成功
@@ -993,6 +1001,10 @@ components:
           type: string
           format: date-time
           example: "2025-06-04T12:00:49.165257+00:00"
+        like_count:
+          type: integer
+          example: 5
+          description: "いいね数"
     QuestionCreate:
       type: object
       properties:
