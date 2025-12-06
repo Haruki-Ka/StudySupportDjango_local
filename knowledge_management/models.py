@@ -11,14 +11,20 @@ class Post(models.Model):
     title = models.CharField(max_length=255, null=True, blank=True)
     content = models.TextField(null=True, blank=True)
     author = models.ForeignKey(
-        "auth.User", null=True, blank=True, on_delete=models.SET_NULL
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
     )
-    category = models.ForeignKey(
-        "Category", null=True, blank=True, on_delete=models.SET_NULL
-    )
-    tags = models.CharField(max_length=255, null=True, blank=True)
+    category = models.ForeignKey('Category', null=True, blank=True, on_delete=models.SET_NULL)
+    view_count = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # ManyToMany関係でタグを管理
+    tags = models.ManyToManyField(
+        'Tag',
+        related_name='posts',
+        blank=True,
+        through='PostTagMap',
+    )
 
     class Meta:
         db_table = "knowledge_posts"
