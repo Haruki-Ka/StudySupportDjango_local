@@ -19,13 +19,12 @@ class UpdatePostUseCase:
             post.title = title
         if content is not None:
             post.content = content
-        if tags is not None:
-            if isinstance(tags, list):
-                post.tags = ",".join(tags)  # カンマ区切り文字列にする
-            else:
-                post.tags = tags  # 既に文字列ならそのまま
 
         self.repo.save(post)
+
+        if tags is not None:
+            # ManyToMany なので save 後に set
+            post.tags.set(tags)
 
         ActionLogService.log_update_action(user, post)
         return post

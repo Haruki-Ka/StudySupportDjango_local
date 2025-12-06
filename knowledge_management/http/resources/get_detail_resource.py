@@ -12,11 +12,11 @@ class GetDetailResource:
         Returns:
             Dict: 投稿データの辞書
         """
-        tag_ids = post.tags.split(",") if hasattr(post, "tags") and post.tags else []
+        tag_ids = [str(tag.id) for tag in post.tags.all()] if hasattr(post, "tags") else []
         return {
             "title": post.title,
             "content": post.content,
-            "tags": [tag_id.strip() for tag_id in tag_ids],
+            "tags": tag_ids,
             "author_id": getattr(post, "author_id", None),
             "author_username": getattr(getattr(post, "author", None), "username", None),
             "created_at": (

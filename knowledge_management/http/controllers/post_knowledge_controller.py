@@ -11,12 +11,14 @@ class PostKnowledgeController(APIView):
         try:
             # リクエストデータを取得
             title = request.data.get("title", "")
-            content = request.data.get("body", "")
-            tags = request.data.get("tags", [])
+            # 互換性のため content または body のどちらでも受け付ける
+            content = request.data.get("content", request.data.get("body", ""))
+            # tag_ids または tags のどちらかを受け取る（互換性のため）
+            tag_ids = request.data.get("tag_ids", request.data.get("tags", []))
 
             # ユースケースを実行
             usecase = PostKnowledgeUseCase()
-            post_id = usecase.execute(request.user, title, content, tags)
+            post_id = usecase.execute(request.user, title, content, tag_ids)
 
             # レスポンスを返す
             resource = PostKnowledgeResource()

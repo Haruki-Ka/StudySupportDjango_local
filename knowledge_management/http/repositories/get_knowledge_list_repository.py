@@ -34,11 +34,9 @@ class GetKnowledgeListRepository:
 
         if tags_list:
             # 各タグでAND条件でフィルタ（すべてのタグを含む投稿のみ）
-            for tag_id_or_name in tags_list:
-                # タグIDまたはタグ名でフィルタ
-                queryset = queryset.filter(
-                    models.Q(tags__icontains=tag_id_or_name)
-                )
+            for tag_id in tags_list:
+                # タグIDでフィルタ (ManyToMany)
+                queryset = queryset.filter(tags__id=tag_id)
 
         queryset = queryset.distinct().order_by("-created_at")
 
@@ -64,7 +62,7 @@ class GetKnowledgeListRepository:
                 "id": str(p.id),
                 "title": p.title,
                 "content": p.content,
-                "tags": [tag_id.strip() for tag_id in (p.tags.split(",") if p.tags else [])],
+                "tags": [str(tag.id) for tag in p.tags.all()],
                 "created_at": p.created_at.isoformat(),
             }
             for p in queryset

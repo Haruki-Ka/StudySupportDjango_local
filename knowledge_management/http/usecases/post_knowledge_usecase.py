@@ -11,17 +11,12 @@ class PostKnowledgeUseCase:
         self.repository = PostKnowledgeRepository()
 
     def execute(self, user: User, title: str, content: str, tags) -> uuid.UUID:
-        # tags は list, tuple, または str の可能性がある
-        if isinstance(tags, (list, tuple)):
-            tags_str = ",".join([str(t) for t in tags])
-        elif isinstance(tags, str):
-            tags_str = tags
-        else:
-            tags_str = str(tags) if tags else ""
+        # tags は Tag ID のリスト
+        tag_ids = tags if isinstance(tags, list) else []
 
-        post = self.repository.create_post(user.id, title, content, tags_str)
+        post = self.repository.create_post(user.id, title, content, tag_ids)
         ActionLogService.log_create_action(user, post)
-        
+
         # post は Post オブジェクトのはず
         if isinstance(post, Post):
             return post.id

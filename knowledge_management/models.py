@@ -16,7 +16,8 @@ class Post(models.Model):
     category = models.ForeignKey(
         "Category", null=True, blank=True, on_delete=models.SET_NULL
     )
-    tags = models.CharField(max_length=255, null=True, blank=True)
+    tags = models.ManyToManyField('Tag', through='PostTagMap', blank=True, related_name='posts')
+    view_count = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -79,7 +80,7 @@ class Question(models.Model):
     title = models.CharField(max_length=255, null=True, blank=True)
     body = models.TextField(null=True, blank=True)
     author = models.ForeignKey('auth.User', null=True, blank=True, on_delete=models.SET_NULL)
-    tags = models.CharField(max_length=255, null=True, blank=True)
+    tags = models.ManyToManyField('Tag', through='QuestionTagMap', blank=True, related_name='questions')
     view_count = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -102,11 +103,19 @@ class Like(models.Model):
         return f"{self.user.username} liked {self.post.title}"
 
 
-# PostTagMapは将来のManyToMany対応用に残す
-# class PostTagMap(models.Model):
-#     post = models.ForeignKey('Post', on_delete=models.CASCADE, db_column='post_id')
-#     tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
-# 
-#     class Meta:
-#         db_table = 'knowledge_post_tag_map'
-#         unique_together = (('post', 'tag'),)
+class PostTagMap(models.Model):
+    post = models.ForeignKey('Post', on_delete=models.CASCADE, db_column='post_id')
+    tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
+
+    class Meta:
+        db_table = 'knowledge_post_tag_map'
+        unique_together = (('post', 'tag'),)
+
+
+class QuestionTagMap(models.Model):
+    question = models.ForeignKey('Question', on_delete=models.CASCADE, db_column='question_id')
+    tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
+
+    class Meta:
+        db_table = 'knowledge_question_tag_map'
+        unique_together = (('question', 'tag'),)

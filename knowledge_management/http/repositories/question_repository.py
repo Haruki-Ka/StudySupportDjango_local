@@ -17,13 +17,14 @@ class QuestionRepositoryInterface:
 
 
 class DjangoQuestionRepository(QuestionRepositoryInterface):
-    def create(self, title: str, body: str, tags: Optional[str], author):
+    def create(self, title: str, body: str, tags: Optional[list], author):
         q = Question.objects.create(
             title=title,
             body=body,
-            tags=tags,
             author=author,
         )
+        if tags:
+            q.tags.set(tags)
         return q
 
     def get(self, free_word: Optional[str] = None, tags: Optional[list[int]] = None, page: int = 1):
@@ -32,8 +33,8 @@ class DjangoQuestionRepository(QuestionRepositoryInterface):
             qs = qs.filter(title__icontains=free_word) | qs.filter(body__icontains=free_word)
         if tags:
             # 各タグでAND条件でフィルタ（すべてのタグを含む質問のみ）
-            for tag_id_or_name in tags:
-                qs = qs.filter(tags__icontains=tag_id_or_name)
+            for tag_id in tags:
+                qs = qs.filter(tags__id=tag_id)
         qs = qs.distinct().order_by('-created_at')
         total_count = qs.count()
         total_pages = math.ceil(total_count / PAGE_SIZE)

@@ -17,13 +17,19 @@ class ListTagsController(APIView):
 
     def get(self, request):
         try:
-            # クエリパラメータ取得
+            # クエリパラメータ取得：active=1(有効), active=0(無効), 無指定(全件)
             active_param = request.GET.get("active", "")
-            active_only = active_param == "1"
 
-            # ユースケース実行
+            # 全タグを取得してから条件でフィルタリング
             usecase = ListTagsUseCase()
-            tags = usecase.execute(active_only=active_only)
+            if active_param == "1":
+                tags = usecase.execute(active_only=True)
+            elif active_param == "0":
+                # 無効なタグのみを取得するため、全タグ取得後に手動フィルタリング
+                all_tags = usecase.execute(active_only=False)
+                tags = [t for t in all_tags if not t.is_active]
+            else:
+                tags = usecase.execute(active_only=False)
 
             # レスポンス整形
             resource = ListTagsResource()

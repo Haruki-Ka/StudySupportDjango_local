@@ -47,7 +47,7 @@ from knowledge_management.http.controllers.like_toggle_controller import toggle_
 from knowledge_management.http.controllers.list_question_conroller import ListQuestionController
 from . import views
 from knowledge_management.http.controllers.list_user_controller import UserListController
-from knowledge_management.http.controllers.list_tags_controller import ListTagsController
+from knowledge_management.http.controllers.create_tag_controller import CreateTagController
 from knowledge_management.http.controllers.update_tag_controller import UpdateTagController
 
 urlpatterns = [
@@ -110,7 +110,7 @@ urlpatterns = [
     # ------------------------------
     # タグ管理 (Tags)
     # ------------------------------
-    path("api/tags/", ListTagsController.as_view(), name="list_tags"),
+    path("api/tags/", CreateTagController.as_view(), name="create_tag"),
     path("api/tags/<int:tag_id>/", UpdateTagController.as_view(), name="update_tag"),
 
     # ------------------------------
