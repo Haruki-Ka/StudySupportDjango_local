@@ -17,7 +17,7 @@ class GetKnowledgeListRepository:
 
         Args:
             search_query: 検索クエリ
-            tags_list: タグのリスト
+            tags_list: タグのリスト（タグIDまたはタグ名）
             page: ページ番号（1から開始）
 
         Returns:
@@ -33,8 +33,12 @@ class GetKnowledgeListRepository:
             )
 
         if tags_list:
-            for tag_name in tags_list:
-                queryset = queryset.filter(tags__icontains=tag_name)
+            # 各タグでAND条件でフィルタ（すべてのタグを含む投稿のみ）
+            for tag_id_or_name in tags_list:
+                # タグIDまたはタグ名でフィルタ
+                queryset = queryset.filter(
+                    models.Q(tags__icontains=tag_id_or_name)
+                )
 
         queryset = queryset.distinct().order_by("-created_at")
 
@@ -60,7 +64,7 @@ class GetKnowledgeListRepository:
                 "id": str(p.id),
                 "title": p.title,
                 "content": p.content,
-                "tags": p.tags.split(",") if p.tags else [],
+                "tags": [tag_id.strip() for tag_id in (p.tags.split(",") if p.tags else [])],
                 "created_at": p.created_at.isoformat(),
             }
             for p in queryset
