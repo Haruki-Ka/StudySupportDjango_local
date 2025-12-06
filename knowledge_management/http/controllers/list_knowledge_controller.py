@@ -13,6 +13,14 @@ class ListKnowledgeController(APIView):
             search_query = request.GET.get("search", "")
             tags_filter = request.GET.get("tags", "")
             page_param = request.GET.get("page", "1")
+            # ソート条件: 'likes'（いいね順）か 'date'（投稿日時順）。デフォルトは 'date'
+            sort = request.GET.get("sort", "date")
+
+            if sort not in ("likes", "date"):
+                return Response(
+                    {"error": "sortは 'likes' または 'date' のいずれかで指定してください。"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             try:
                 page = int(page_param)
@@ -30,6 +38,7 @@ class ListKnowledgeController(APIView):
                 search_query=search_query,
                 tags_filter=tags_filter,
                 page=page,
+                sort=sort,
             )
 
             # レスポンス整形
