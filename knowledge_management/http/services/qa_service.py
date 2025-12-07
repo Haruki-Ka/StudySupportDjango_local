@@ -2,6 +2,7 @@ import os
 import logging
 import re
 from typing import List, Dict, Any, Optional
+from pathlib import Path
 
 import openai
 
@@ -25,13 +26,39 @@ class QAService:
     def __init__(
         self,
         chroma: Optional[ChromaService] = None,
-        model: str = "gpt-4o-mini",
+        model: str = "gpt-4o",
+        distance_threshold: Optional[float] = 0.3,
     ):
         self.chroma = chroma or ChromaService()
-        self.openai_api_key = os.getenv("OPENAI_API_KEY")
         self.model = model
+        self.distance_threshold = distance_threshold
+        self.openai_api_key = os.getenv("OPENAI_API_KEY")
         if self.openai_api_key:
             openai.api_key = self.openai_api_key
+
+        self._prompt_template: str = self._load_prompt_template("rag_prompt.txt")
+        self._role: str = self._load_prompt_template("rag_role_prompt.txt")
+
+    def _load_prompt_template(self, file_name) -> str:
+        base_dir = Path(__file__).resolve().parent.parent
+        prompt_file = base_dir / "prompts" / file_name
+
+        try:
+            return prompt_file.read_text(encoding="utf-8")
+        except Exception:
+            logger.exception(
+                "Failed to read prompt template from %s, falling back to default",
+                prompt_file,
+            )
+            # provide sensible defaults per template name
+            if file_name == "rag_role_prompt.txt":
+                return "You are a helpful assistant. Answer concisely in Japanese and cite sources when used."
+            # rag_prompt.txt default
+            return (
+                "あなたはナレッジベースに基づいて正確に答えるアシスタントです。\n"
+                "以下の参考資料（Context）を参考にして、質問に短く端的に回答してください。\n\n"
+                "Context:\n{context}\n\nQuestion: {question}\n\nAnswer (日本語):"
+            )
 
     def _build_context(self, docs: List[ChromaDoc]) -> str:
         """
@@ -43,7 +70,7 @@ class QAService:
 
         parts = []
         for i, d in enumerate(docs, start=1):
-            if isinstance(d, dict):  # 型チェックを追加
+            if isinstance(d, dict):
                 md = d.get("metadata", {})
                 title = md.get("title", "")
                 snippet = d.get("document", "").strip()
@@ -99,7 +126,9 @@ class QAService:
           }
         """
         try:
-            docs = self.chroma.search(question, top_k=top_k)
+            docs = self.chroma.search(
+                question, top_k=top_k, distance_threshold=self.distance_threshold
+            )
 
             # 小データセット対応: ヒット数が少なければ top_k を広げて再検索
             if len(docs) < 2:
@@ -108,27 +137,23 @@ class QAService:
                     len(docs),
                     max(10, top_k),
                 )
-                docs = self.chroma.search(question, top_k=max(10, top_k))
-            logging.info("RAG context built:\n%s", docs)
+                docs = self.chroma.search(
+                    question,
+                    top_k=max(10, top_k),
+                    distance_threshold=self.distance_threshold,
+                )
+
+            logging.info(
+                "RAG context docs count=%d (threshold=%s)",
+                len(docs),
+                self.distance_threshold,
+            )
 
             context = self._build_context(docs)
-
             logging.info("RAG context built:\n%s", context)
-            # Compose prompt for answer using context. Keep instruction explicit and concise.
-            prompt_parts = [
-                "あなたはナレッジベースに基づいて正確に答えるアシスタントです。",
-                "以下の参考資料（Context）を参考にして、質問に短く端的に回答してください。",
-                "回答本文のみを返してください。sources 情報や番号付けは answer に含めないでください。",
-                "",
-                "Context:",
-                context or "(no context found)",
-                "",
-                f"Question: {question}",
-                "",
-                "Answer (日本語):",
-            ]
-            prompt = "\n".join(prompt_parts)
-
+            prompt = self._prompt_template.format(
+                context=context or "(no context found)", question=question
+            )
             logging.info("RAG   prompt:\n%s", prompt)
 
             if not self.openai_api_key:
@@ -144,7 +169,7 @@ class QAService:
             response = openai.ChatCompletion.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You are a helpful assistant."},
+                    {"role": "system", "content": self._role},
                     {"role": "user", "content": prompt},
                 ],
                 temperature=0.0,

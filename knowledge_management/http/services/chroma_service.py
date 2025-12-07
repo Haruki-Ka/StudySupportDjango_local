@@ -3,6 +3,8 @@ import os
 from typing import List, Optional, TypedDict, cast
 
 import chromadb
+from langchain_community.embeddings import OpenAIEmbeddings
+from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 
 class ChromaMetadata(TypedDict, total=False):
@@ -34,6 +36,7 @@ class ChromaService:
         self.chunk_overlap = chunk_overlap
         self._client = None
         self._logger = logging.getLogger(__name__)
+        self._embeddings = OpenAIEmbeddings()
 
     def _client_or_connect(self):
         if self._client is None:
@@ -47,20 +50,14 @@ class ChromaService:
     def _chunk_content(self, content: str) -> List[str]:
         if not content:
             return []
-        text = content.strip()
-        if not text:
-            return []
 
-        chunks = []
-        start = 0
-        step = max(1, self.chunk_size - self.chunk_overlap)
-        while start < len(text):
-            end = start + self.chunk_size
-            chunk = text[start:end].strip()
-            if chunk:
-                chunks.append(chunk)
-            start += step
-        return chunks
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=self.chunk_size,
+            chunk_overlap=self.chunk_overlap,
+            separators=["\n\n", "\n", " ", ""],
+        )
+        raw_chunks = splitter.split_text(content)
+        return [c.strip() for c in raw_chunks if c and c.strip()]
 
     def upsert_post_chunks(self, post):
         """
@@ -71,7 +68,6 @@ class ChromaService:
             logging.info(f"No content chunks to upsert for post ID {post.id}")
             return
 
-        logging.info(f"No content chunks to upsert for post ID {post.content}")
         collection = self._collection()
         ids = [f"{post.id}-{idx}" for idx, _ in enumerate(chunks)]
         metadatas: List[ChromaMetadata] = [
@@ -84,10 +80,12 @@ class ChromaService:
         ]
 
         try:
+            embeddings = self._embeddings.embed_documents(chunks)
             collection.upsert(
                 documents=chunks,
                 ids=ids,
                 metadatas=metadatas,
+                embeddings=embeddings,
             )
         except Exception:
             self._logger.exception("Failed to upsert chunks to ChromaDB")
@@ -112,14 +110,21 @@ class ChromaService:
             )
             raise
 
-    def search(self, query_text: str, top_k: int = 5) -> List[ChromaDoc]:
+    def search(
+        self,
+        query_text: str,
+        top_k: int = 5,
+        distance_threshold: Optional[float] = None,
+    ) -> List[ChromaDoc]:
         """
-        Chroma に対してクエリを実行し、検索上位 top_k 件を Post リストで返す。
-        戻り値の要素: { id, document, metadata, distance }
+        Chroma に対してクエリを実行し、検索上位 top_k 件を返す。
+        distance_threshold を指定すると閾値より大きい距離の結果を除外します（距離は小さいほど類似）。
         """
         try:
             collection = self._collection()
+            q_emb = self._embeddings.embed_query(query_text)
             res = collection.query(
+                query_embeddings=[q_emb],
                 query_texts=[query_text],
                 n_results=top_k,
                 include=["documents", "metadatas", "distances"],
@@ -159,7 +164,30 @@ class ChromaService:
                         distance=float(dists[idx]) if idx < len(dists) else None,
                     )
                 )
-            return results
+
+            results_sorted = sorted(
+                results,
+                key=lambda r: (
+                    r.get("distance") is None,
+                    (
+                        r.get("distance")
+                        if r.get("distance") is not None
+                        else float("inf")
+                    ),
+                ),
+            )
+
+            if distance_threshold is not None:
+                results_filtered = [
+                    r
+                    for r in results_sorted
+                    if r.get("distance") is not None
+                    and r["distance"] <= float(distance_threshold)
+                ]
+            else:
+                results_filtered = results_sorted
+
+            return results_filtered[:top_k]
         except Exception:
             self._logger.exception("Chroma query failed")
             return []
