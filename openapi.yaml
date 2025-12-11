@@ -353,6 +353,14 @@ paths:
             type: integer
             minimum: 1
             default: 1
+        - name: sort
+          in: query
+          description: ソート条件。'likes'（いいね順）または 'date'（投稿日時順）。デフォルトは 'date'
+          required: false
+          schema:
+            type: string
+            enum: ['likes', 'date']
+            default: 'date'
       responses:
         '200':
           description: ナレッジ一覧の取得に成功
@@ -386,6 +394,24 @@ paths:
                   page_size:
                     type: integer
                     example: 10
+              examples:
+                success_with_like_count:
+                  summary: いいね数を含む通常レスポンス例
+                  value:
+                    success: true
+                    message: "ナレッジ一覧を取得しました。"
+                    data:
+                      - id: "da384568-db39-4383-ae0b-e0b2af162fbd"
+                        title: "水の性質について"
+                        content: "水は0度で氷になり、100度で沸騰します。"
+                        tags: ["科学", "水", "性質"]
+                        created_at: "2025-06-04T12:00:49.165257+00:00"
+                        like_count: 5
+                    count: 1
+                    total_count: 150
+                    total_pages: 15
+                    current_page: 1
+                    page_size: 10
         '500':
           description: サーバーエラー
           content:
@@ -1051,6 +1077,10 @@ components:
           type: string
           format: date-time
           example: "2025-06-04T12:00:49.165257+00:00"
+        like_count:
+          type: integer
+          example: 5
+          description: "いいね数"
     QuestionCreate:
       type: object
       properties:
