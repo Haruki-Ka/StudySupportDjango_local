@@ -6,11 +6,38 @@ on:
 
 jobs:
   BE_deploy:
-    uses: AiitOrg/devops-config/.github/workflows/deploy-ec2.yml@main
-    with:
-      app_dir: StudySupportDjango
-    secrets:
-      SSH_KEY: ${{ secrets.SSH_KEY }}
-      SSH_HOST: ${{ secrets.EC2_HOST }}
-      SSH_USER: ${{ secrets.EC2_USER }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to EC2
+        run: |
+          # ユーザー名とホスト名は secrets を使用
+          ssh -i ~/.ssh/id_rsa ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+            # 1. アプリケーションディレクトリへ移動
+            cd /home/${{ secrets.EC2_USER }}/StudySupportDjango
+
+            # 2. 最新のソースコードを取得
+            git pull origin dev
+
+            # 3. 本番用環境変数を一時ファイルとして生成
+            echo "${{ secrets.PROD_ENV_FILE }}" > .env.tmp
+
+            # 4. ビルドと起動
+            # .env.tmp を指定して環境変数を注入します
+            docker compose -f docker-compose.prod.yml --env-file .env.tmp up -d --build
+
+            # 5. 後始末 (一時ファイルを即削除)
+            rm .env.tmp
+            
+            # 6. 不要なイメージの削除（ディスク圧迫防止のため推奨）
+            docker image prune -f
+          EOF
