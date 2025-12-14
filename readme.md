@@ -18,7 +18,7 @@ docker-compose up
 docker-compose exec web python manage.py migrate
 ```
 
-### テストデータのimport /cd test
+### テストデータのimport
 ```bash
 docker-compose exec web python manage.py loaddata users.json posts.json likes.json
 ```
