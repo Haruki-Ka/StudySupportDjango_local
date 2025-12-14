@@ -10,3 +10,4 @@ mysqlclient
 slack_sdk
 python-decouple
 djangorestframework==3.16.1
+gunicorn
