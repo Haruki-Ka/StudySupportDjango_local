@@ -9,7 +9,7 @@ services:
     volumes:
       - .:/app
     env_file:
-      - .gmail.env
+      - .env
     environment:
       - SLACK_BOT_TOKEN=xoxb-8683649256466-9274959437842-5uhPnszozzX753QXjBdm0oTB
       - CHROMA_HOST=chromadb

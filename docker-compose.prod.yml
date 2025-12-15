@@ -11,6 +11,9 @@ services:
       - CHROMA_HOST=chromadb
       - CHROMA_PORT=8000
     command: python manage.py runserver 0.0.0.0:8000
+    env_file:
+      - .env.tmp
+    restart: always
     depends_on:
       db:
         condition: service_healthy
