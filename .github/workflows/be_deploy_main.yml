@@ -1,0 +1,20 @@
+name: Deploy BE to EC2 (prod)
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  BE_deploy_prod:
+    uses: AiitOrg/devops-config/.github/workflows/deploy-main-ec2.yml@main
+    with:
+      app_dir: StudySupportDjango
+    secrets:
+      SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+      SSH_HOST: ${{ secrets.PROD_EC2_HOST }}
+      SSH_USER: ${{ secrets.PROD_EC2_USER }}
+      # Keep original PROD_ entries if other steps expect them (optional)
+      PROD_AWS_ACCESS_KEY_ID: ${{ secrets.PROD_AWS_ACCESS_KEY_ID }}
+      PROD_AWS_SECRET_ACCESS_KEY: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY }}
+      PROD_AWS_REGION: ${{ secrets.PROD_AWS_REGION }}
+      PROD_AWS_SECURITY_GROUP_ID: ${{ secrets.PROD_AWS_SECURITY_GROUP_ID }}

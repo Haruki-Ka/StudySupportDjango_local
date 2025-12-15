@@ -1,0 +1,12 @@
+asgiref==3.8.1
+Django==5.2
+sqlparse==0.5.3
+django-cors-headers==3.10.0
+openai==0.27.8
+flake8==6.1.0
+python-dotenv
+psycopg2-binary
+mysqlclient
+slack_sdk
+python-decouple
+djangorestframework==3.16.1
