@@ -30,7 +30,7 @@ class ChromaService:
         chunk_overlap: int = 50,
     ):
         self.host = host or os.getenv("CHROMA_HOST", "localhost")
-        self.port = int(port or os.getenv("CHROMA_PORT", "8000"))
+        self.port = int(port or os.getenv("CHROMA_PORT", "8001"))
         self.collection_name = collection_name
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
