@@ -21,6 +21,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      - name: Create .env file
+        run: |
+          cat > .env << 'EOF'
+          MYSQL_ROOT_PASSWORD=rootpass
+          EOF
+
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
