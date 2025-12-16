@@ -44,7 +44,7 @@ ALLOWED_HOSTS = [
     #    "3.114.89.98",   旧EC2？
     #    "18.183.79.109 ", 旧EC2？
     "52.194.253.74",  # dev EC2 (pbl-km-app-db-01-ver2)
-    "10.0.1.182",  # dev EC2 (pbl-km-app-db-01-ver2)
+    "10.0.0.182",  # dev EC2 (pbl-km-app-db-01-ver2)
     "13.231.138.237",  # prod EC2 (pbl-km-app-db-prod-ver2)
     "10.0.0.226",  # prod EC2 (pbl-km-app-db-prod-ver2)
 ]
