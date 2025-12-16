@@ -109,7 +109,7 @@ urlpatterns = [
     # ------------------------------
     # RAG (Dashboard)
     # ------------------------------
-    path("api/knowledge-qa/queries/", KnowledgeQAQueryController.as_view(), name="user_list"),
+    path("api/knowledge-qa/queries/", KnowledgeQAQueryController.as_view(), name="knowledge_qa_query"),
 
 
     # ------------------------------
