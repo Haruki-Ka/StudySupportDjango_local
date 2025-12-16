@@ -41,11 +41,12 @@ ALLOWED_HOSTS = [
     "km-pbl-prod-alb-1725664909.ap-northeast-1.elb.amazonaws.com",
     "localhost",
     "127.0.0.1",
-    "3.114.89.98",
-    "18.183.79.109 ",
-    "10.0.0.110",
-    "10.0.0.130",
-    "52.194.253.74",
+    #    "3.114.89.98",   旧EC2？
+    #    "18.183.79.109 ", 旧EC2？
+    "52.194.253.74",  # dev EC2 (pbl-km-app-db-01-ver2)
+    "10.0.1.182",  # dev EC2 (pbl-km-app-db-01-ver2)
+    "13.231.138.237",  # prod EC2 (pbl-km-app-db-prod-ver2)
+    "10.0.0.226",  # prod EC2 (pbl-km-app-db-prod-ver2)
 ]
 
 # CORS settings
