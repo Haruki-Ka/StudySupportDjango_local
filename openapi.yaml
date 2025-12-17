@@ -938,6 +938,64 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+  /knowledge-qa/queries/:
+    post:
+      summary: 質問を受け取り RAG により生成した回答を返す
+      description: >
+        ChromaDB で関連ドキュメントを検索し、LLM（OpenAI 等）で RAG を実行して
+        質問に対する回答と参照ソース一覧を返します。top_k により取得件数を指定できます。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KnowledgeQARequest'
+            examples:
+              simple:
+                summary: 簡単な問い合わせ例
+                value:
+                  question: "炒め物のコツを教えて"
+                  top_k: 5
+      responses:
+        '200':
+          description: 回答生成に成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeQAResponse'
+              examples:
+                ok:
+                  summary: 成功例
+                  value:
+                    success: true
+                    result:
+                      answer: "炒め物のコツは〜（中略）"
+                      sources:
+                        - id: "2ff68504-25dc-409d-8aa0-5021468776ad"
+                          title: "パスタは“残り1分”でソースに移す"
+                          distance: 0.4513637584221682
+                      context_count: 1
+        '400':
+          description: リクエスト不正（バリデーションエラー）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              example:
+                success: false
+                error: "question is required"
+        '500':
+          description: サーバーエラー / LLM エラー等
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   securitySchemes:
     TokenAuth:
@@ -1273,3 +1331,57 @@ components:
         authorUsername:
           type: string
           example: "testuser"
+    KnowledgeQARequest:
+      type: object
+      properties:
+        question:
+          type: string
+          example: "炒め物のコツを教えて"
+        top_k:
+          type: integer
+          description: "検索で取得する上位件数（省略時: 5）"
+          example: 5
+      required:
+        - question
+
+    QASource:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "2ff68504-25dc-409d-8aa0-5021468776ad"
+        title:
+          type: string
+          example: "パスタは“残り1分”でソースに移す"
+        distance:
+          type: number
+          format: float
+          example: 0.4513637584221682
+
+    KnowledgeQAResult:
+      type: object
+      properties:
+        answer:
+          type: string
+          example: "炒め物のコツは、強火で短時間に仕上げることです。食材を入れすぎないようにしましょう。"
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/QASource'
+        context_count:
+          type: integer
+          example: 5
+
+    KnowledgeQAResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        result:
+          $ref: '#/components/schemas/KnowledgeQAResult'
+        error:
+          type: string
+          nullable: true
+          example: null

@@ -1,4 +1,6 @@
 from typing import List, Dict, Optional, Tuple
+
+from knowledge_management.http.services.tag_service import TagService
 from ..repositories.get_knowledge_list_repository import GetKnowledgeListRepository
 
 
@@ -22,12 +24,7 @@ class GetKnowledgeListUseCase:
         Returns:
             Tuple[List[Dict], Dict]: (ナレッジリスト, ページネーション情報)
         """
-        # タグをリストに変換（空白を除去）
-        tags_list = (
-            [tag.strip() for tag in tags_filter.split(",") if tag.strip()]
-            if tags_filter
-            else []
-        )
+        tags_list = TagService.string_to_tags(tags_filter)
 
         # リポジトリから取得
         repository = GetKnowledgeListRepository()
