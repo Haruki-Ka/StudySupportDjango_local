@@ -114,8 +114,8 @@ paths:
                 tags:
                   type: array
                   items:
-                    type: string
-                  example: ["科学", "水", "性質"]
+                    type: integer
+                  example: [1, 2, 3]
               required:
                 - title
                 - body
@@ -180,8 +180,8 @@ paths:
                   tags:
                     type: array
                     items:
-                      type: string
-                    example: ["科学", "水", "性質"]
+                      type: integer
+                    example: [1, 2, 3]
         '404':
           description: 投稿が見つかりません
           content:
@@ -228,8 +228,8 @@ paths:
                 tags:
                   type: array
                   items:
-                    type: string
-                  example: ["科学", "水", "更新"]
+                    type: integer
+                  example: [1, 2, 4]
       responses:
         '200':
           description: 投稿の更新に成功
@@ -250,8 +250,8 @@ paths:
                   tags:
                     type: array
                     items:
-                      type: string
-                    example: ["科学", "水", "更新"]
+                      type: integer
+                    example: [1, 2, 4]
                   updated_at:
                     type: string
                     format: date-time
@@ -825,6 +825,159 @@ paths:
                   error:
                     type: string
                     example: "Internal server error"
+
+  /tags/:
+    get:
+      summary: タグ一覧を取得する
+      description: active=1で有効タグのみ、active=0で無効タグのみ、それ以外は全件
+      parameters:
+        - name: active
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["0", "1"]
+      responses:
+        '200':
+          description: タグ一覧の取得に成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: タグを作成する
+      security:
+        - TokenAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagCreateRequest'
+      responses:
+        '201':
+          description: タグ作成に成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 既に同名タグが存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /tags/{tag_id}/:
+    patch:
+      summary: タグを更新する
+      security:
+        - TokenAuth: []
+      parameters:
+        - name: tag_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagUpdateRequest'
+      responses:
+        '200':
+          description: タグ更新に成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: タグが見つからない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 既に同名タグが存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: タグを削除する
+      description: 投稿/質問で使用中のタグは削除できません
+      security:
+        - TokenAuth: []
+      parameters:
+        - name: tag_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: タグ削除に成功
+        '404':
+          description: タグが見つからない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: タグが使用中で削除できない
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Tag is in use and cannot be deleted"
+                  posts_referencing:
+                    type: integer
+                    example: 1
+                  questions_referencing:
+                    type: integer
+                    example: 0
+        '500':
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /questions/list/:
     get:
       summary: 質問一覧を取得する
@@ -1071,8 +1224,8 @@ components:
         tags:
           type: array
           items:
-            type: string
-          example: ["科学", "水", "性質"]
+            type: integer
+          example: [1, 2, 3]
         created_at:
           type: string
           format: date-time
@@ -1094,8 +1247,10 @@ components:
           type: string
           example: "質問本文"
         tags:
-          type: string
-          example: "tag1 tag2"
+          type: array
+          items:
+            type: integer
+          example: [1, 2]
       required:
         - title
         - body
@@ -1114,8 +1269,10 @@ components:
           type: string
           example: "質問本文"
         tags:
-          type: string
-          example: "tag1 tag2"
+          type: array
+          items:
+            type: integer
+          example: [1, 2]
         author_id:
           type: integer
           example: 1
@@ -1267,6 +1424,50 @@ components:
           format: date-time
           nullable: true
           example: null
+
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        tag_name:
+          type: string
+          example: "科学"
+        display_order:
+          type: integer
+          example: 10
+        is_active:
+          type: boolean
+          example: true
+
+    TagCreateRequest:
+      type: object
+      required:
+        - tag_name
+      properties:
+        tag_name:
+          type: string
+          example: "科学"
+        display_order:
+          type: integer
+          example: 10
+        is_active:
+          type: boolean
+          example: true
+
+    TagUpdateRequest:
+      type: object
+      properties:
+        tag_name:
+          type: string
+          example: "科学"
+        display_order:
+          type: integer
+          example: 10
+        is_active:
+          type: boolean
+          example: true
     Error:
       type: object
       properties:
@@ -1326,8 +1527,10 @@ components:
           type: string
           example: "質問本文"
         tags:
-          type: string
-          example: "tag1 tag2"
+          type: array
+          items:
+            type: integer
+          example: [1, 2]
         authorId:
           type: integer
           example: 1
