@@ -16,7 +16,8 @@ class Post(models.Model):
     category = models.ForeignKey(
         "Category", null=True, blank=True, on_delete=models.SET_NULL
     )
-    tags = models.CharField(max_length=255, null=True, blank=True)
+    tags = models.ManyToManyField('Tag', through='PostTagMap', blank=True, related_name='posts')
+    view_count = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -27,6 +28,12 @@ class Post(models.Model):
 class Category(models.Model):
     name = models.CharField(max_length=100)
 
+    class Meta:
+        db_table = 'knowledge_management_category'
+
+    def __str__(self):
+        return self.name
+
 
 class SlackEvent(models.Model):
     event_id = models.CharField(max_length=255, unique=True)
@@ -34,6 +41,19 @@ class SlackEvent(models.Model):
 
     class Meta:
         db_table = "slack_events"
+
+
+class Tag(models.Model):
+    tag_name = models.CharField(max_length=100, unique=True)
+    display_order = models.IntegerField(default=0, db_index=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = 'knowledge_tags'
+        ordering = ('display_order', 'id')
+
+    def __str__(self):
+        return f'{self.tag_name} (#{self.id})'
 
 
 # 投稿操作ログ
@@ -59,7 +79,7 @@ class Question(models.Model):
     title = models.CharField(max_length=255, null=True, blank=True)
     body = models.TextField(null=True, blank=True)
     author = models.ForeignKey('auth.User', null=True, blank=True, on_delete=models.SET_NULL)
-    tags = models.CharField(max_length=255, null=True, blank=True)
+    tags = models.ManyToManyField('Tag', through='QuestionTagMap', blank=True, related_name='questions')
     view_count = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -80,3 +100,21 @@ class Like(models.Model):
 
     def __str__(self):
         return f"{self.user.username} liked {self.post.title}"
+
+
+class PostTagMap(models.Model):
+    post = models.ForeignKey('Post', on_delete=models.CASCADE, db_column='post_id')
+    tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
+
+    class Meta:
+        db_table = 'knowledge_post_tag_map'
+        unique_together = (('post', 'tag'),)
+
+
+class QuestionTagMap(models.Model):
+    question = models.ForeignKey('Question', on_delete=models.CASCADE, db_column='question_id')
+    tag = models.ForeignKey('Tag', on_delete=models.CASCADE, db_column='tag_id')
+
+    class Meta:
+        db_table = 'knowledge_question_tag_map'
+        unique_together = (('question', 'tag'),)

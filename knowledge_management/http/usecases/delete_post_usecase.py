@@ -22,7 +22,12 @@ class DeletePostUseCase:
                 raise PermissionError("この投稿を削除する権限がありません。")
 
             post.delete()
-            self._chroma.delete_post_by_id(str(post_id))
+            try:
+                self._chroma.delete_post_by_id(str(post_id))
+            except Exception as chroma_error:
+                # ChromaDB deletion may fail if OPENAI_API_KEY is not configured
+                # Log error but don't block post deletion
+                self._logger.warning("ChromaDB deletion failed", exc_info=chroma_error)
 
             return 1
 

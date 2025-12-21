@@ -11,22 +11,22 @@ class GetKnowledgeListRepository:
         self.PAGE_SIZE = 10
 
     def get_knowledge_list(
-        self, search_query: str, tags_list: List[str], page: int = 1, sort: str = "date"
+        self, search_query: str, tags_list: List[int], page: int = 1, sort: str = "date"
     ) -> Tuple[List[Dict], Dict]:
         """
         ナレッジ一覧を取得し、ページネーション情報と共に返す
 
         Args:
             search_query: 検索クエリ
-            tags_list: タグのリスト
+            tags_list: タグIDのリスト
             page: ページ番号（1から開始）
-            sort: ソート条件。'likes' または 'date'
+            sort: ソート順序。'likes' または 'date'
 
         Returns:
             Tuple[List[Dict], Dict]: (ナレッジリスト, ページネーション情報)
         """
         # クエリセット構築
-        queryset = Post.objects.all()
+        queryset = Post.objects.prefetch_related('tags').all()
 
         if search_query:
             queryset = queryset.filter(
@@ -35,18 +35,20 @@ class GetKnowledgeListRepository:
             )
 
         if tags_list:
-            for tag_name in tags_list:
-                queryset = queryset.filter(tags__icontains=tag_name)
+            # Filter by tags with AND condition (only posts containing all tags)
+            for tag_id in tags_list:
+                # Filter by tag ID (ManyToMany)
+                queryset = queryset.filter(tags__id=tag_id)
+            queryset = queryset.distinct()
 
-        # いいね数を常に集計して付与
-        queryset = queryset.annotate(like_count=Count("like")).distinct()
-
-        # ソート処理
+        # ソート処理（いいね数によるソートが必要な場合のみアノテーション）
         if sort == "likes":
-            queryset = queryset.order_by("-like_count", "-created_at")
+            queryset = queryset.annotate(
+                like_count=Count("like", distinct=True)
+            ).order_by("-like_count", "-created_at", "id")
         else:
-            # デフォルトは投稿日時順
-            queryset = queryset.order_by("-created_at")
+            # デフォルトは投稿日時の降順
+            queryset = queryset.order_by("-created_at", "id")
 
         # 総件数を取得
         total_count = queryset.count()
@@ -70,9 +72,8 @@ class GetKnowledgeListRepository:
                 "id": str(p.id),
                 "title": p.title,
                 "content": p.content,
-                "tags": p.tags.split(",") if p.tags else [],
+                "tags": [tag.id for tag in p.tags.all()],
                 "created_at": p.created_at.isoformat(),
-                "like_count": int(getattr(p, "like_count", 0)),
             }
             for p in queryset
         ]

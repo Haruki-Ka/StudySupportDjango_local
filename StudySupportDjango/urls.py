@@ -46,6 +46,8 @@ from knowledge_management.http.controllers.post_question_controller import PostQ
 from knowledge_management.http.controllers.like_toggle_controller import toggle_like
 from knowledge_management.http.controllers.list_question_conroller import ListQuestionController
 from knowledge_management.http.controllers.knowledge_qa_query_controller import KnowledgeQAQueryController
+from knowledge_management.http.controllers.create_tag_controller import CreateTagController
+from knowledge_management.http.controllers.update_tag_controller import UpdateTagController
 from . import views
 from knowledge_management.http.controllers.list_user_controller import UserListController
 
@@ -99,6 +101,12 @@ urlpatterns = [
     path('api/questions/', PostQuestionController.as_view(), name='post-question'),
     path('api/make_question/', make_question, name='make_question'),
     path('api/questions/list/', ListQuestionController.as_view(), name='list_questions'),
+
+    # ------------------------------
+    # タグ (Tags)
+    # ------------------------------
+    path('api/tags/', CreateTagController.as_view(), name='tags'),
+    path('api/tags/<int:tag_id>/', UpdateTagController.as_view(), name='tag_detail'),
 
     # ------------------------------
     # 管理者ダッシュボード (Dashboard)

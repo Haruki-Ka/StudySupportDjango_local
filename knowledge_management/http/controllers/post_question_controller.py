@@ -25,7 +25,7 @@ class PostQuestionController(APIView):
 
         title = serializer.validated_data.get("title", "")
         body = serializer.validated_data.get("body", "")
-        tags = serializer.validated_data.get("tags", "")
+        tags = serializer.validated_data.get("tags", [])
 
         repo = DjangoQuestionRepository()
         usecase = PostQuestionUseCase(repo)

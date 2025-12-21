@@ -24,7 +24,7 @@ class GetQuestionsUseCase(APIView):
                 "questionId": q.id,
                 "title": q.title,
                 "body": q.body,
-                "tags": q.tags,
+                "tags": [tag.id for tag in q.tags.all()],
                 "authorId": q.author_id,
                 "authorName": q.author.username,
             }

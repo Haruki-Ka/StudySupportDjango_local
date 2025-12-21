@@ -1,7 +1,10 @@
 from typing import List, Dict, Optional, Tuple
+import logging
 
-from knowledge_management.http.services.tag_service import TagService
 from ..repositories.get_knowledge_list_repository import GetKnowledgeListRepository
+
+
+logger = logging.getLogger(__name__)
 
 
 class GetKnowledgeListUseCase:
@@ -17,14 +20,31 @@ class GetKnowledgeListUseCase:
 
         Args:
             search_query (str): タイトルや内容による検索キーワード。
-            tags_filter (str): タグによるフィルタ（カンマ区切りの文字列例: "Python,Django"）。
+            tags_filter (str): タグIDによるフィルタ（カンマ区切りの数値例: "1,2,3"）。
             page (int): ページ番号（1から開始）。
-            sort (str): ソート条件。'likes' または 'date'。
+            sort (str): ソート順序。'likes' または 'date'。
 
         Returns:
             Tuple[List[Dict], Dict]: (ナレッジリスト, ページネーション情報)
         """
-        tags_list = TagService.string_to_tags(tags_filter)
+        # タグIDをリストに変換（空白を除去し、整数に変換）
+        tags_list: List[int] = []
+        if tags_filter:
+            try:
+                tags_list = [
+                    int(tag.strip()) for tag in tags_filter.split(",")
+                    if tag.strip()
+                ]
+            except (ValueError, AttributeError) as exc:
+                logger.warning(
+                    "Invalid tags_filter; defaulting to empty list",
+                    exc_info=False,
+                    extra={
+                        "tags_filter": tags_filter,
+                        "error_type": type(exc).__name__,
+                    },
+                )
+                tags_list = []
 
         # リポジトリから取得
         repository = GetKnowledgeListRepository()

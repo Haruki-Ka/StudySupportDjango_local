@@ -1,7 +1,5 @@
 from typing import Dict
 
-from knowledge_management.http.services.tag_service import TagService
-
 
 class GetDetailResource:
     def parse_response(self, post) -> Dict:
@@ -14,10 +12,11 @@ class GetDetailResource:
         Returns:
             Dict: 投稿データの辞書
         """
+        tag_ids = [tag.id for tag in post.tags.all()] if hasattr(post, "tags") else []
         return {
             "title": post.title,
             "content": post.content,
-            "tags": TagService.string_to_tags(post.tags),
+            "tags": tag_ids,
             "author_id": getattr(post, "author_id", None),
             "author_username": getattr(getattr(post, "author", None), "username", None),
             "created_at": (
