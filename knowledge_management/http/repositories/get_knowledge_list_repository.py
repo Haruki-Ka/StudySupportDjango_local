@@ -43,9 +43,6 @@ class GetKnowledgeListRepository:
                 queryset = queryset.filter(tags__id=tag_id)
             queryset = queryset.distinct()
 
-<<<<<<< HEAD
-        # ソート処理（いいね数によるソートが必要な場合のみアノテーション）
-=======
         # いいね数を常に集計して付与
         queryset = queryset.annotate(like_count=Count("like"))
 
@@ -58,7 +55,6 @@ class GetKnowledgeListRepository:
         queryset = queryset.distinct()
 
         # ソート処理
->>>>>>> aiit/dev
         if sort == "likes":
             queryset = queryset.annotate(
                 like_count=Count("like", distinct=True)
