@@ -44,6 +44,7 @@ class ListKnowledgeController(APIView):
                 tags_filter=tags_filter,
                 page=page,
                 sort=sort,
+                user=request.user,
             )
 
             # レスポンス整形

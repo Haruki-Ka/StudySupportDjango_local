@@ -28,8 +28,10 @@ class PostKnowledgeUseCase:
         """
         tag_ids = validate_and_normalize_tag_ids(tags)
 
-        post = self.repository.create_post(user.id, title, content, tag_ids)
-        ActionLogService.log_create_action(user, post)
+        from django.db import transaction
+        with transaction.atomic():
+            post = self.repository.create_post(user.id, title, content, tag_ids)
+            ActionLogService.log_create_action(user, post)
         try:
             self.chroma_service.upsert_post_chunks(post)
         except Exception as e:

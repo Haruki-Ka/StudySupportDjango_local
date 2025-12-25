@@ -16,6 +16,7 @@ Including another URLconf
 """
 
 from django.urls import path
+from django.contrib import admin
 
 from knowledge_management.http.controllers.auth_controller import (
     RegisterController, LoginController, LogoutController, GetCurrentUserController
@@ -57,7 +58,7 @@ urlpatterns = [
     # ------------------------------
     path('api/hello/', views.hello, name='hello'),
     path('api/health/', health, name='health'),
-
+    path('admin/', admin.site.urls),
     # ------------------------------
     # 認証 (Auth)
     # ------------------------------

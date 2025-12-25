@@ -35,8 +35,7 @@ class UpdatePostUseCase:
             if tag_ids is not None:
                 # Set tags after validation (ManyToMany relationship)
                 post.tags.set(tag_ids)
-
-        ActionLogService.log_update_action(user, post)
+            ActionLogService.log_update_action(user, post)
         try:
             self.chroma_service.upsert_post_chunks(post)
         except Exception as e:

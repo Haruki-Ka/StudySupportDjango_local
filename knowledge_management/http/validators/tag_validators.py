@@ -32,6 +32,10 @@ def validate_and_normalize_tag_ids(tags: Iterable[int] | None) -> List[int]:
         except (TypeError, ValueError):
             raise ValueError(f"tag ID at position {idx} is not a valid integer")
 
+    # 重複チェック
+    if len(tag_ids) != len(set(tag_ids)):
+        raise ValueError("tag IDs contain duplicates")
+
     # Verify all tag IDs exist
     existing_ids = set(Tag.objects.filter(id__in=tag_ids).values_list("id", flat=True))
     missing = [tid for tid in tag_ids if tid not in existing_ids]

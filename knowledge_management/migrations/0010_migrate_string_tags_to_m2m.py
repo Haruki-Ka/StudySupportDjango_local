@@ -38,8 +38,9 @@ def forwards(apps, schema_editor):
 
     # ここでは 0009 済みなので Tag / PostTagMap / Post が存在するはずだが、万一無ければ安全にスキップ
     table_names = set(connection.introspection.table_names())
-    required_tables = {'knowledge_tag', 'knowledge_post_tag_map', 'knowledge_posts'}
-    if not required_tables.issubset(table_names):
+    # テーブル名チェックを knowledge_tag, knowledge_tags 両方対応
+    tag_table_candidates = {'knowledge_tag', 'knowledge_tags'}
+    if not (tag_table_candidates & table_names) or 'knowledge_post_tag_map' not in table_names or 'knowledge_posts' not in table_names:
         return
 
     Tag = apps.get_model('knowledge_management', 'Tag')

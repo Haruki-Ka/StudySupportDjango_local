@@ -8,7 +8,7 @@ class PostQuestionUseCase:
     def __init__(self, repo):
         self.repo = repo
 
-    def execute(self, title: str, body: str, tags: Optional[str], author=None):
+    def execute(self, title: str, body: str, tags: Optional[list[int]], author=None):
         logger.info(
             "PostQuestionUseCase.execute called: repo=%s author_id=%s title_len=%d body_preview=%s tags=%s",
             type(self.repo).__name__,
