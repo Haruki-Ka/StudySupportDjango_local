@@ -14,9 +14,8 @@ class GetDetailResource:
         Returns:
             Dict: 投稿データの辞書
         """
-<<<<<<< HEAD
         tag_ids = [tag.id for tag in post.tags.all()] if hasattr(post, "tags") else []
-=======
+
         # いいね数を計算
         try:
             like_count = Like.objects.filter(post=post).count()
@@ -32,7 +31,6 @@ class GetDetailResource:
             except Exception:
                 liked_by_user = False
 
->>>>>>> aiit/dev
         return {
             "title": post.title,
             "content": post.content,
