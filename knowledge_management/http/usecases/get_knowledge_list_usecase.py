@@ -11,6 +11,7 @@ class GetKnowledgeListUseCase:
         tags_filter: Optional[str] = "",
         page: int = 1,
         sort: str = "date",
+        user: Optional[object] = None,
     ) -> Tuple[List[Dict], Dict]:
         """
         ナレッジ一覧を取得するビジネスロジック
@@ -33,4 +34,5 @@ class GetKnowledgeListUseCase:
             tags_list=tags_list,
             page=page,
             sort=sort,
+            user=user,
         )

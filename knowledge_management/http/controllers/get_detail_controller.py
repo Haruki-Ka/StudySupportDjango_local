@@ -16,7 +16,7 @@ class GetDetailController(APIView):
 
             # レスポンスを返す
             resource = GetDetailResource()
-            response = resource.parse_response(post_detail)
+            response = resource.parse_response(post_detail, request.user)
 
             return Response(response, status=status.HTTP_200_OK)
         except Http404 as e:

@@ -2,6 +2,8 @@ from typing import List, Dict, Tuple
 from knowledge_management.models import Post
 from django.db import models
 from django.db.models import Count
+from django.db.models import OuterRef, Exists
+from knowledge_management.models import Like
 import math
 
 
@@ -11,7 +13,7 @@ class GetKnowledgeListRepository:
         self.PAGE_SIZE = 10
 
     def get_knowledge_list(
-        self, search_query: str, tags_list: List[str], page: int = 1, sort: str = "date"
+        self, search_query: str, tags_list: List[str], page: int = 1, sort: str = "date", user: object = None
     ) -> Tuple[List[Dict], Dict]:
         """
         ナレッジ一覧を取得し、ページネーション情報と共に返す
@@ -39,7 +41,15 @@ class GetKnowledgeListRepository:
                 queryset = queryset.filter(tags__icontains=tag_name)
 
         # いいね数を常に集計して付与
-        queryset = queryset.annotate(like_count=Count("like")).distinct()
+        queryset = queryset.annotate(like_count=Count("like"))
+
+        if user is not None and getattr(user, "is_authenticated", False):
+            like_exists_subquery = Like.objects.filter(post=OuterRef("pk"), user=user)
+            queryset = queryset.annotate(liked_by_user=Exists(like_exists_subquery))
+        else:
+            queryset = queryset.annotate(liked_by_user=models.Value(False, output_field=models.BooleanField()))
+
+        queryset = queryset.distinct()
 
         # ソート処理
         if sort == "likes":
@@ -73,6 +83,7 @@ class GetKnowledgeListRepository:
                 "tags": p.tags.split(",") if p.tags else [],
                 "created_at": p.created_at.isoformat(),
                 "like_count": int(getattr(p, "like_count", 0)),
+                "liked_by_user": bool(getattr(p, "liked_by_user", False)),
             }
             for p in queryset
         ]
