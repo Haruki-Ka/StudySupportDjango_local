@@ -13,11 +13,7 @@ class GetKnowledgeListRepository:
         self.PAGE_SIZE = 10
 
     def get_knowledge_list(
-<<<<<<< HEAD
-        self, search_query: str, tags_list: List[int], page: int = 1, sort: str = "date"
-=======
-        self, search_query: str, tags_list: List[str], page: int = 1, sort: str = "date", user: object = None
->>>>>>> aiit/dev
+        self, search_query: str, tags_list: List[int], page: int = 1, sort: str = "date", user: object = None
     ) -> Tuple[List[Dict], Dict]:
         """
         ナレッジ一覧を取得し、ページネーション情報と共に返す
