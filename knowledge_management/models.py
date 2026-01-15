@@ -29,6 +29,7 @@ class Category(models.Model):
     name = models.CharField(max_length=100)
 
     class Meta:
+        # Custom table name defined here for consistency with other models in the knowledge_management app
         db_table = 'knowledge_management_category'
 
     def __str__(self):
@@ -47,6 +48,8 @@ class Tag(models.Model):
     tag_name = models.CharField(max_length=100, unique=True)
     display_order = models.IntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = 'knowledge_tags'

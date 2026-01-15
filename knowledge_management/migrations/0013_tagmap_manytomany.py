@@ -14,11 +14,28 @@ def migrate_question_string_tags(apps, schema_editor):
     Question = apps.get_model('knowledge_management', 'Question')
     Tag = apps.get_model('knowledge_management', 'Tag')
 
-    # tags列の存在確認
+    # tags列の存在確認 - ベンダー固有のアプローチを使用
     with connection.cursor() as cursor:
-        cursor.execute("SELECT * FROM information_schema.columns WHERE table_name=%s AND column_name=%s", [
-            'knowledge_questions', 'tags'
-        ])
+        vendor = connection.vendor
+        if vendor == 'postgresql':
+            cursor.execute("""
+                SELECT 1 FROM information_schema.columns 
+                WHERE table_name = %s AND column_name = %s
+            """, ['knowledge_questions', 'tags'])
+        elif vendor == 'mysql':
+            cursor.execute("""
+                SELECT 1 FROM information_schema.COLUMNS 
+                WHERE TABLE_SCHEMA = DATABASE() 
+                  AND TABLE_NAME = %s 
+                  AND COLUMN_NAME = %s
+            """, ['knowledge_questions', 'tags'])
+        else:
+            # Fallback for other databases (SQLite, etc.)
+            cursor.execute("""
+                SELECT * FROM information_schema.columns 
+                WHERE table_name = %s AND column_name = %s
+            """, ['knowledge_questions', 'tags'])
+        
         if cursor.fetchone() is None:
             return
 

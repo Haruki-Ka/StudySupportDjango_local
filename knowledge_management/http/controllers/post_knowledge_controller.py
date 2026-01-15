@@ -46,6 +46,8 @@ class PostKnowledgeController(APIView):
                 )
 
             # Check if both 'tag_ids' and 'tags' are provided
+            # Note: 'tags' is deprecated but kept for backward compatibility.
+            # The OpenAPI spec documents both fields; 'tag_ids' is the canonical parameter.
             if "tag_ids" in request.data and "tags" in request.data:
                 return Response(
                     {"error": "Cannot specify both 'tag_ids' and 'tags'. Use 'tag_ids'."},

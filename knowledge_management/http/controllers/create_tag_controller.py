@@ -84,7 +84,8 @@ class CreateTagController(APIView):
                     display_order=display_order,
                     is_active=is_active,
                 )
-            except IntegrityError:
+            except IntegrityError as e:
+                logger.error(f"IntegrityError creating tag '{tag_name}': {str(e)}")
                 return Response(
                     {"error": f"Tag with name '{tag_name}' already exists"},
                     status=status.HTTP_409_CONFLICT,
